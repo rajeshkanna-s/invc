@@ -86,7 +86,7 @@ function ColorField({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-3">
+    <label className="inline-flex items-center gap-2">
       <span className="text-sm text-slate-600">{label}</span>
       <span className="relative inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1">
         <span
@@ -187,7 +187,7 @@ export function TemplatesRow() {
         <div className="mb-3 flex items-center gap-2">
           <span className="text-sm font-semibold text-slate-800">Invoice Colors</span>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <ColorField
             label="Background"
             value={m.backgroundColor}
