@@ -97,8 +97,13 @@ export function InvoiceProvider({ children }: { children: ReactNode }) {
     const def = createDefaultInvoice();
     if (typeof window === "undefined") return def;
     const stored = lsGet<Invoice>(DRAFT_KEY, def);
-    // Backfill any newly added meta fields on older drafts
-    return { ...def, ...stored, meta: { ...def.meta, ...stored.meta } };
+    const merged: Invoice = { ...def, ...stored, meta: { ...def.meta, ...stored.meta } };
+    // Prepopulate saved business / client profile if present
+    const savedBiz = lsGet<Invoice["business"] | null>("saved-business-v1", null);
+    const savedClient = lsGet<Invoice["client"] | null>("saved-client-v1", null);
+    if (savedBiz) merged.business = { ...merged.business, ...savedBiz };
+    if (savedClient) merged.client = { ...merged.client, ...savedClient };
+    return merged;
   });
 
   useAutosave(DRAFT_KEY, invoice, 500);
