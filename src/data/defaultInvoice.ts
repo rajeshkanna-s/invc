@@ -24,6 +24,10 @@ export function createDefaultInvoice(): Invoice {
       discountPercent: 5,
       primaryColor: "#3b82f6",
       fontFamily: "Arial",
+      templateStyle: "standard",
+      backgroundColor: "#ffffff",
+      labelColor: "#0f172a",
+      fontColor: "#0f172a",
     },
     items: [
       { id: newId(), description: "Website Development", quantity: 1, unitPrice: 25000, tax1Percent: 9, tax2Percent: 9, taxEnabled: true },
