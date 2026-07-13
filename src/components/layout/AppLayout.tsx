@@ -113,10 +113,8 @@ function Shell() {
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-[132px] lg:h-[calc(100vh-152px)] lg:overflow-y-auto print:h-auto print:overflow-visible">
-          <div className="mx-auto" style={{ maxWidth: 820 }}>
-            <div style={{ transform: "scale(0.94)", transformOrigin: "top center" }}>
-              <InvoicePreview ref={previewRef} />
-            </div>
+          <div className="mx-auto w-full max-w-[820px]">
+            <InvoicePreview ref={previewRef} />
           </div>
         </div>
       </div>
