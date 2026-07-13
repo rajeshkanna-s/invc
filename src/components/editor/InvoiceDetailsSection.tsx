@@ -25,7 +25,11 @@ export function InvoiceDetailsSection() {
           ))}
         </Select>
         <Field label="Issue Date" type="date" value={m.issueDate} onChange={(v) => patch({ issueDate: v })} />
-        <Field label="Due Date (Optional)" type="date" value={m.dueDate} onChange={(v) => patch({ dueDate: v })} />
+        <DueDateField
+          issueDate={m.issueDate}
+          dueDate={m.dueDate}
+          onChange={(v) => patch({ dueDate: v })}
+        />
         <Select label="Date Format" value={m.dateFormat} onChange={(v) => patch({ dateFormat: v as DateFormat })}>
           {DATE_FORMAT_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -89,5 +93,90 @@ function Select({
         {children}
       </select>
     </label>
+  );
+}
+
+type DuePreset =
+  | "custom"
+  | "receipt"
+  | "net15"
+  | "net30"
+  | "net45"
+  | "net60"
+  | "net90"
+  | "eom"
+  | "eonm";
+
+const DUE_PRESETS: { value: DuePreset; label: string }[] = [
+  { value: "custom", label: "Custom" },
+  { value: "receipt", label: "Due on Receipt" },
+  { value: "net15", label: "Net 15" },
+  { value: "net30", label: "Net 30" },
+  { value: "net45", label: "Net 45" },
+  { value: "net60", label: "Net 60" },
+  { value: "net90", label: "Net 90" },
+  { value: "eom", label: "Due end of the month" },
+  { value: "eonm", label: "Due end of next month" },
+];
+
+function toISO(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function computeDue(issueDate: string, preset: DuePreset): string {
+  if (!issueDate || preset === "custom") return issueDate;
+  const [y, mo, d] = issueDate.split("-").map(Number);
+  const base = new Date(y, (mo || 1) - 1, d || 1);
+  if (preset === "receipt") return toISO(base);
+  const nets: Partial<Record<DuePreset, number>> = { net15: 15, net30: 30, net45: 45, net60: 60, net90: 90 };
+  if (nets[preset] != null) {
+    const dt = new Date(base);
+    dt.setDate(dt.getDate() + (nets[preset] as number));
+    return toISO(dt);
+  }
+  if (preset === "eom") return toISO(new Date(base.getFullYear(), base.getMonth() + 1, 0));
+  if (preset === "eonm") return toISO(new Date(base.getFullYear(), base.getMonth() + 2, 0));
+  return issueDate;
+}
+
+function DueDateField({
+  issueDate,
+  dueDate,
+  onChange,
+}: {
+  issueDate: string;
+  dueDate: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <span className="mb-1.5 block text-xs font-medium text-slate-600">Due Date</span>
+      <div className="flex gap-2">
+        <select
+          value="custom"
+          onChange={(e) => {
+            const p = e.target.value as DuePreset;
+            if (p === "custom") return;
+            onChange(computeDue(issueDate, p));
+          }}
+          className="w-1/2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        >
+          {DUE_PRESETS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <input
+          type="date"
+          value={dueDate}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-1/2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        />
+      </div>
+    </div>
   );
 }
