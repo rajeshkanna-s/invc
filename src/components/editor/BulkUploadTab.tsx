@@ -6,32 +6,82 @@ import type { Invoice, LineItem } from "@/types/invoice";
 import { createDefaultInvoice } from "@/data/defaultInvoice";
 import { newId } from "@/utils/idGenerator";
 
-const TEMPLATE_HEADERS = [
+const MAX_ITEMS = 10;
+
+const BASE_HEADERS = [
+  "businessName",
+  "businessAddress",
+  "clientName",
+  "clientAddress",
   "invoiceNumber",
   "issueDate",
   "dueDate",
-  "clientName",
-  "clientAddress",
   "currency",
-  "discountPercent",
-  "itemDescription",
-  "quantity",
-  "unitPrice",
-  "tax1Percent",
-  "tax2Percent",
-  "taxEnabled",
+  "discount",
+  "notes",
 ];
 
-const SAMPLE_ROWS = [
-  ["INV-2026-000010", "2026-07-13", "2026-08-12", "ABC Corporation", "Mumbai, India", "INR", 0, "Website Development", 1, 25000, 9, 9, "yes"],
-  ["INV-2026-000010", "", "", "", "", "", "", "SEO Optimization", 3, 4500, 9, 9, "yes"],
-  ["INV-2026-000011", "2026-07-14", "2026-08-13", "XYZ Ltd", "Delhi, India", "INR", 5, "Consulting", 10, 3000, 18, 0, "yes"],
+const ITEM_HEADERS = Array.from({ length: MAX_ITEMS }, (_, i) => {
+  const n = i + 1;
+  return [`item${n}_name`, `item${n}_qty`, `item${n}_price`, `item${n}_tax1`, `item${n}_tax2`];
+}).flat();
+
+const TEMPLATE_HEADERS = [...BASE_HEADERS, ...ITEM_HEADERS];
+
+const SAMPLE_ROWS: (string | number)[][] = [
+  [
+    "ZEZHA TECHNOLOGY",
+    "123 Business Street\nSuite 100\nChennai, Tamil Nadu 600001\nIndia",
+    "ABC Corporation",
+    "456 Client Ave, Floor 5\nChennai, TN 600001",
+    "",
+    "2024-01-15",
+    "2024-02-15",
+    "INR",
+    5,
+    "Payment due within 30 days. Late fee 1.5%/month.",
+    "Website Development", 1, 25000, 9, 9,
+    "SEO Optimization", 3, 5000, 9, 9,
+    "Logo Design", 1, 7500, 0, 0,
+    ...Array(35).fill(""),
+  ],
+  [
+    "My Other Company",
+    "789 Business Park\nMumbai 400001\nIndia",
+    "XYZ Pvt Ltd",
+    "789 Business Park\nMumbai 400001",
+    "",
+    "2024-01-20",
+    "2024-02-20",
+    "INR",
+    0,
+    "Thank you for your business!",
+    "App Development", 1, 80000, 9, 9,
+    "UI/UX Design", 1, 20000, 9, 9,
+    "Monthly Hosting", 6, 2000, 9, 9,
+    "Domain Registration", 1, 1500, 0, 0,
+    ...Array(30).fill(""),
+  ],
 ];
+
+function s(v: unknown): string {
+  return v === undefined || v === null ? "" : String(v).trim();
+}
+function n(v: unknown): number {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+}
+
+function autoInvoiceNumber(seq: number): string {
+  const y = new Date().getFullYear();
+  return `INV-${y}-${String(Date.now()).slice(-5)}${seq.toString().padStart(2, "0")}`;
+}
 
 export function BulkUploadTab() {
   const { dispatch } = useInvoice();
   const fileRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<Invoice[]>([]);
 
   const downloadTemplate = async () => {
@@ -45,66 +95,84 @@ export function BulkUploadTab() {
   const onFile = async (file: File | null) => {
     if (!file) return;
     setStatus("Parsing…");
-    const XLSX = await import("xlsx");
-    const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf);
-    const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows: Record<string, unknown>[] = XLSX.utils.sheet_to_json(ws, { defval: "" });
+    setError(null);
+    try {
+      const XLSX = await import("xlsx");
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf);
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows: Record<string, unknown>[] = XLSX.utils.sheet_to_json(ws, { defval: "" });
 
-    // Group by invoiceNumber (rows with blank invoiceNumber attach to previous)
-    const grouped = new Map<string, Record<string, unknown>[]>();
-    let currentKey: string | null = null;
-    for (const r of rows) {
-      const key = String(r.invoiceNumber ?? "").trim();
-      if (key) currentKey = key;
-      if (!currentKey) continue;
-      if (!grouped.has(currentKey)) grouped.set(currentKey, []);
-      grouped.get(currentKey)!.push(r);
-    }
+      const invoices: Invoice[] = [];
+      const now = new Date().toISOString();
 
-    const invoices: Invoice[] = [];
-    const now = new Date().toISOString();
-    for (const [num, rs] of grouped) {
-      const head = rs[0];
-      const items: LineItem[] = rs
-        .filter((r) => String(r.itemDescription ?? "").trim())
-        .map((r) => ({
+      rows.forEach((r, idx) => {
+        // Skip fully-empty rows
+        const hasAny = Object.values(r).some((v) => s(v) !== "");
+        if (!hasAny) return;
+
+        const items: LineItem[] = [];
+        for (let i = 1; i <= MAX_ITEMS; i++) {
+          const name = s(r[`item${i}_name`]);
+          if (!name) continue;
+          const t1 = n(r[`item${i}_tax1`]);
+          const t2 = n(r[`item${i}_tax2`]);
+          items.push({
+            id: newId(),
+            description: name,
+            quantity: n(r[`item${i}_qty`]) || 1,
+            unitPrice: n(r[`item${i}_price`]),
+            tax1Percent: t1,
+            tax2Percent: t2,
+            taxEnabled: t1 > 0 || t2 > 0,
+          });
+        }
+        if (items.length === 0) return;
+
+        const base = createDefaultInvoice();
+        const invNum = s(r.invoiceNumber) || autoInvoiceNumber(idx + 1);
+        invoices.push({
+          ...base,
           id: newId(),
-          description: String(r.itemDescription),
-          quantity: Number(r.quantity) || 0,
-          unitPrice: Number(r.unitPrice) || 0,
-          tax1Percent: Number(r.tax1Percent) || 0,
-          tax2Percent: Number(r.tax2Percent) || 0,
-          taxEnabled: String(r.taxEnabled ?? "").toLowerCase().startsWith("y"),
-        }));
-      const base = createDefaultInvoice();
-      invoices.push({
-        ...base,
-        id: newId(),
-        client: {
-          name: String(head.clientName || base.client.name),
-          address: String(head.clientAddress || base.client.address),
-        },
-        meta: {
-          ...base.meta,
-          invoiceNumber: num,
-          issueDate: String(head.issueDate || base.meta.issueDate),
-          dueDate: String(head.dueDate || base.meta.dueDate),
-          currency: String(head.currency || base.meta.currency),
-          discountPercent: Number(head.discountPercent) || 0,
-        },
-        items,
-        createdAt: now,
-        updatedAt: now,
+          business: {
+            ...base.business,
+            name: s(r.businessName) || base.business.name,
+            address: s(r.businessAddress) || base.business.address,
+          },
+          client: {
+            name: s(r.clientName) || base.client.name,
+            address: s(r.clientAddress) || base.client.address,
+          },
+          meta: {
+            ...base.meta,
+            invoiceNumber: invNum,
+            issueDate: s(r.issueDate) || base.meta.issueDate,
+            dueDate: s(r.dueDate) || base.meta.dueDate,
+            currency: s(r.currency) || base.meta.currency,
+            discountPercent: n(r.discount),
+          },
+          items,
+          notes: s(r.notes) || base.notes,
+          createdAt: now,
+          updatedAt: now,
+        });
       });
+
+      if (invoices.length === 0) {
+        setStatus(null);
+        setError("No valid rows found. Make sure each row has at least item1_name filled in.");
+        return;
+      }
+
+      const existing = lsGet<Invoice[]>(HISTORY_KEY, []);
+      lsSet(HISTORY_KEY, [...invoices, ...existing]);
+
+      setCreated(invoices);
+      setStatus(`Generated ${invoices.length} invoice${invoices.length === 1 ? "" : "s"} and saved to History.`);
+    } catch (e) {
+      setStatus(null);
+      setError(e instanceof Error ? e.message : "Failed to parse file.");
     }
-
-    // Persist to history
-    const existing = lsGet<Invoice[]>(HISTORY_KEY, []);
-    lsSet(HISTORY_KEY, [...invoices, ...existing]);
-
-    setCreated(invoices);
-    setStatus(`Generated ${invoices.length} invoice${invoices.length === 1 ? "" : "s"}.`);
   };
 
   return (
@@ -113,6 +181,9 @@ export function BulkUploadTab() {
         <div className="inline-flex items-center gap-2 text-base font-semibold text-slate-900">
           <FileSpreadsheet className="h-5 w-5 text-indigo-600" /> Bulk Invoice Generator
         </div>
+        <p className="mt-1 text-xs text-slate-500">
+          One invoice per row. Up to {MAX_ITEMS} line items using columns item1_name…item{MAX_ITEMS}_tax2.
+        </p>
       </div>
       <div className="space-y-4 p-5">
         <div className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-3">
@@ -147,6 +218,7 @@ export function BulkUploadTab() {
         </button>
 
         {status && <div className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{status}</div>}
+        {error && <div className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</div>}
 
         {created.length > 0 && (
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
