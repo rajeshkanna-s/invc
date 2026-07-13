@@ -65,11 +65,35 @@ export function ItemsSection() {
       </div>
 
       <div className="space-y-3">
-        {invoice.items.map((it) => {
+        {invoice.items.map((it, idx) => {
           const total = computeLine(it, invoice.taxInclusive).gross;
           const more = openMoreMap[it.id] ?? false;
           return (
-            <div key={it.id} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div key={it.id} className="relative rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Item {idx + 1}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    title="Duplicate"
+                    onClick={() => dispatch({ type: "DUPLICATE_ITEM", id: it.id })}
+                    className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete"
+                    onClick={() => dispatch({ type: "REMOVE_ITEM", id: it.id })}
+                    className="rounded-md p-1.5 text-rose-600 hover:bg-rose-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
               <div className="space-y-3">
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
@@ -90,6 +114,7 @@ export function ItemsSection() {
                     <input
                       type="number"
                       min={0}
+                      step="0.01"
                       value={it.quantity}
                       onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { quantity: parseFloat(e.target.value) || 0 } })}
                       className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
@@ -130,7 +155,7 @@ export function ItemsSection() {
                 </div>
               )}
 
-              <div className="mt-3 grid grid-cols-2 items-end gap-3 md:grid-cols-[110px_110px_1fr_auto]">
+              <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-3">
                 <div>
                   <span className="mb-1.5 block text-xs font-medium text-slate-600">Tax 1 (%)</span>
                   <input
@@ -153,7 +178,7 @@ export function ItemsSection() {
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
                 </div>
-                <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+                <label className="inline-flex items-end gap-2 pb-2 text-sm text-slate-700">
                   <input
                     type="checkbox"
                     checked={it.taxEnabled}
@@ -162,28 +187,11 @@ export function ItemsSection() {
                   />
                   Tax
                 </label>
-                <div className="flex items-end justify-end gap-2 text-right">
-                  <div>
-                    <div className="text-xs text-slate-500">Item Total</div>
-                    <div className="text-lg font-semibold text-indigo-700">{formatCurrency(total, invoice.meta.currency)}</div>
-                  </div>
-                  <button
-                    type="button"
-                    title="Duplicate"
-                    onClick={() => dispatch({ type: "DUPLICATE_ITEM", id: it.id })}
-                    className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200"
-                  >
-                    <Copy className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    title="Delete"
-                    onClick={() => dispatch({ type: "REMOVE_ITEM", id: it.id })}
-                    className="rounded-md p-1.5 text-rose-600 hover:bg-rose-50"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
+                <span className="text-xs font-medium text-slate-500">Item Total</span>
+                <span className="text-lg font-semibold text-indigo-700">{formatCurrency(total, invoice.meta.currency)}</span>
               </div>
             </div>
           );
