@@ -1,23 +1,42 @@
-import type { LineItem } from "@/types/invoice";
+import type { Invoice, LineItem } from "@/types/invoice";
 
-export const lineSubtotal = (i: LineItem) => i.quantity * i.unitPrice;
-export const lineDiscount = (i: LineItem) => lineSubtotal(i) * (i.discountPercent / 100);
-export const lineAfterDiscount = (i: LineItem) => lineSubtotal(i) - lineDiscount(i);
-export const lineTax = (i: LineItem) => lineAfterDiscount(i) * (i.taxPercent / 100);
-export const lineTotal = (i: LineItem) => lineAfterDiscount(i) + lineTax(i);
+export interface LineComputed {
+  base: number; // qty * unitPrice
+  net: number; // pre-tax portion
+  tax: number; // tax value
+  gross: number; // net + tax
+}
+
+export function computeLine(item: LineItem, taxInclusive: boolean): LineComputed {
+  const base = (item.quantity || 0) * (item.unitPrice || 0);
+  const rate = item.taxEnabled ? ((item.tax1Percent || 0) + (item.tax2Percent || 0)) / 100 : 0;
+  if (!item.taxEnabled) return { base, net: base, tax: 0, gross: base };
+  if (taxInclusive) {
+    const net = base / (1 + rate);
+    const tax = base - net;
+    return { base, net, tax, gross: base };
+  }
+  const net = base;
+  const tax = net * rate;
+  return { base, net, tax, gross: net + tax };
+}
 
 export interface Totals {
   subtotal: number;
-  discount: number;
   tax: number;
-  shipping: number;
+  discount: number;
   grandTotal: number;
 }
 
-export const computeTotals = (items: LineItem[], shipping = 0): Totals => {
-  const subtotal = items.reduce((s, i) => s + lineSubtotal(i), 0);
-  const discount = items.reduce((s, i) => s + lineDiscount(i), 0);
-  const tax = items.reduce((s, i) => s + lineTax(i), 0);
-  const grandTotal = subtotal - discount + tax + shipping;
-  return { subtotal, discount, tax, shipping, grandTotal };
-};
+export function computeTotals(invoice: Invoice): Totals {
+  let subtotal = 0;
+  let tax = 0;
+  for (const it of invoice.items) {
+    const c = computeLine(it, invoice.taxInclusive);
+    subtotal += c.net;
+    tax += c.tax;
+  }
+  const discount = subtotal * ((invoice.meta.discountPercent || 0) / 100);
+  const grandTotal = subtotal + tax - discount;
+  return { subtotal, tax, discount, grandTotal };
+}

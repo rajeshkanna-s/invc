@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
 import type { Invoice, LineItem } from "@/types/invoice";
 import { createDefaultInvoice } from "@/data/defaultInvoice";
-import { newId, newInvoiceNumber } from "@/utils/idGenerator";
+import { newId } from "@/utils/idGenerator";
 import { lsGet } from "@/hooks/useLocalStorage";
 import { useAutosave } from "@/hooks/useAutosave";
 
-const DRAFT_KEY = "invoice-draft";
-export const INVOICES_KEY = "invoices";
+const DRAFT_KEY = "invoice-draft-v2";
+export const HISTORY_KEY = "invoices-history-v2";
 
 type Action =
   | { type: "REPLACE"; invoice: Invoice }
@@ -14,17 +14,24 @@ type Action =
   | { type: "PATCH_BUSINESS"; patch: Partial<Invoice["business"]> }
   | { type: "PATCH_CLIENT"; patch: Partial<Invoice["client"]> }
   | { type: "PATCH_META"; patch: Partial<Invoice["meta"]> }
-  | { type: "PATCH_DESIGN"; patch: Partial<Invoice["design"]> }
-  | { type: "ADD_ITEM" }
+  | { type: "ADD_ITEM"; item?: Partial<LineItem> }
   | { type: "UPDATE_ITEM"; id: string; patch: Partial<LineItem> }
   | { type: "REMOVE_ITEM"; id: string }
   | { type: "DUPLICATE_ITEM"; id: string }
-  | { type: "MOVE_ITEM"; id: string; dir: -1 | 1 }
+  | { type: "APPLY_TAX_ALL"; tax1: number; tax2: number; enabled: boolean }
+  | { type: "SET_TEMPLATE"; templateId: string; primaryColor: string }
   | { type: "RESET" };
 
-function touch(inv: Invoice): Invoice {
-  return { ...inv, updatedAt: new Date().toISOString() };
-}
+const touch = (inv: Invoice): Invoice => ({ ...inv, updatedAt: new Date().toISOString() });
+const emptyItem = (): LineItem => ({
+  id: newId(),
+  description: "",
+  quantity: 1,
+  unitPrice: 0,
+  tax1Percent: 0,
+  tax2Percent: 0,
+  taxEnabled: false,
+});
 
 function reducer(state: Invoice, action: Action): Invoice {
   switch (action.type) {
@@ -38,23 +45,8 @@ function reducer(state: Invoice, action: Action): Invoice {
       return touch({ ...state, client: { ...state.client, ...action.patch } });
     case "PATCH_META":
       return touch({ ...state, meta: { ...state.meta, ...action.patch } });
-    case "PATCH_DESIGN":
-      return touch({ ...state, design: { ...state.design, ...action.patch } });
     case "ADD_ITEM":
-      return touch({
-        ...state,
-        items: [
-          ...state.items,
-          {
-            id: newId(),
-            description: "",
-            quantity: 1,
-            unitPrice: 0,
-            taxPercent: 0,
-            discountPercent: 0,
-          },
-        ],
-      });
+      return touch({ ...state, items: [...state.items, { ...emptyItem(), ...action.item, id: newId() }] });
     case "UPDATE_ITEM":
       return touch({
         ...state,
@@ -70,20 +62,24 @@ function reducer(state: Invoice, action: Action): Invoice {
       items.splice(idx + 1, 0, copy);
       return touch({ ...state, items });
     }
-    case "MOVE_ITEM": {
-      const idx = state.items.findIndex((i) => i.id === action.id);
-      const target = idx + action.dir;
-      if (idx < 0 || target < 0 || target >= state.items.length) return state;
-      const items = [...state.items];
-      const [it] = items.splice(idx, 1);
-      items.splice(target, 0, it);
-      return touch({ ...state, items });
-    }
-    case "RESET": {
-      const fresh = createDefaultInvoice();
-      fresh.meta.invoiceNumber = newInvoiceNumber();
-      return fresh;
-    }
+    case "APPLY_TAX_ALL":
+      return touch({
+        ...state,
+        items: state.items.map((i) => ({
+          ...i,
+          tax1Percent: action.tax1,
+          tax2Percent: action.tax2,
+          taxEnabled: action.enabled,
+        })),
+      });
+    case "SET_TEMPLATE":
+      return touch({
+        ...state,
+        templateId: action.templateId,
+        meta: { ...state.meta, primaryColor: action.primaryColor },
+      });
+    case "RESET":
+      return createDefaultInvoice();
     default:
       return state;
   }
@@ -102,12 +98,11 @@ export function InvoiceProvider({ children }: { children: ReactNode }) {
     return lsGet<Invoice>(DRAFT_KEY, createDefaultInvoice());
   });
 
-  useAutosave(DRAFT_KEY, invoice, 600);
+  useAutosave(DRAFT_KEY, invoice, 500);
 
-  // Load selected font whenever it changes
   useEffect(() => {
-    import("@/utils/fonts").then((m) => m.loadGoogleFont(invoice.design.fontFamily));
-  }, [invoice.design.fontFamily]);
+    import("@/utils/fonts").then((m) => m.loadGoogleFont(invoice.meta.fontFamily));
+  }, [invoice.meta.fontFamily]);
 
   const value = useMemo(() => ({ invoice, dispatch }), [invoice]);
   return <InvoiceContext.Provider value={value}>{children}</InvoiceContext.Provider>;
