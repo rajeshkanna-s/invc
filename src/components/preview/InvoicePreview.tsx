@@ -1,97 +1,224 @@
-import { forwardRef } from "react";
+import { forwardRef, type CSSProperties, type ReactNode } from "react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { computeLine, computeTotals } from "@/utils/calculations";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { formatDate } from "@/utils/dateFormat";
+import type { Invoice } from "@/types/invoice";
 
 export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview(_, ref) {
   const { invoice } = useInvoice();
-  const { meta, business, client, items, notes } = invoice;
-  const c = meta.currency;
-  const totals = computeTotals(invoice);
-  const accent = meta.primaryColor;
-  const isDraft = meta.status === "draft";
+  const { meta } = invoice;
+  const style: CSSProperties = {
+    width: 794,
+    minHeight: 1123,
+    margin: "0 auto",
+    background: meta.backgroundColor,
+    color: meta.fontColor,
+    fontFamily: `"${meta.fontFamily}", Arial, sans-serif`,
+    position: "relative",
+    boxShadow: "0 10px 40px rgba(0,0,0,0.08)",
+    padding: "48px 56px",
+    boxSizing: "border-box",
+  };
+
+  const body = (() => {
+    switch (meta.templateStyle) {
+      case "spreadsheet":
+        return <Spreadsheet invoice={invoice} />;
+      case "continental":
+        return <Continental invoice={invoice} />;
+      case "compact":
+        return <Compact invoice={invoice} />;
+      case "standard":
+      default:
+        return <Standard invoice={invoice} />;
+    }
+  })();
 
   return (
+    <div ref={ref} id="invoice-print-root" style={style}>
+      {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
+      {body}
+      <Footer color={meta.fontColor} />
+    </div>
+  );
+});
+
+/* ---------------- Shared bits ---------------- */
+
+function DraftWatermark({ color }: { color: string }) {
+  return (
     <div
-      ref={ref}
-      id="invoice-print-root"
       style={{
-        width: 794,
-        minHeight: 1123,
-        margin: "0 auto",
-        background: "#ffffff",
-        color: "#0f172a",
-        fontFamily: `"${meta.fontFamily}", Arial, sans-serif`,
-        position: "relative",
-        boxShadow: "0 10px 40px rgba(0,0,0,0.08)",
-        padding: "48px 56px",
-        boxSizing: "border-box",
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%) rotate(-24deg)",
+        fontSize: 140,
+        fontWeight: 800,
+        letterSpacing: 12,
+        color,
+        opacity: 0.06,
+        pointerEvents: "none",
+        whiteSpace: "nowrap",
       }}
     >
-      {isDraft && (
-        <div
-          style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%) rotate(-24deg)",
-            fontSize: 140,
-            fontWeight: 800,
-            letterSpacing: 12,
-            color: "#0f172a",
-            opacity: 0.06,
-            pointerEvents: "none",
-            whiteSpace: "nowrap",
-          }}
-        >
-          DRAFT
-        </div>
-      )}
+      DRAFT
+    </div>
+  );
+}
 
-      {/* Header */}
+function Footer({ color }: { color: string }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 56,
+        right: 56,
+        bottom: 32,
+        display: "flex",
+        justifyContent: "space-between",
+        fontSize: 10,
+        color,
+        opacity: 0.55,
+        borderTop: "1px solid #e2e8f0",
+        paddingTop: 12,
+      }}
+    >
+      <span>Thank you for your business!</span>
+      <span>Page 1 of 1</span>
+    </div>
+  );
+}
+
+function useCommon(invoice: Invoice) {
+  const totals = computeTotals(invoice);
+  const c = invoice.meta.currency;
+  const label = invoice.meta.labelColor;
+  const font = invoice.meta.fontColor;
+  const accent = invoice.meta.primaryColor;
+  const muted = withAlpha(font, 0.6);
+  return { totals, c, label, font, accent, muted };
+}
+
+function withAlpha(hex: string, a: number) {
+  // #rrggbb -> rgba
+  const m = /^#?([\da-f]{6})$/i.exec(hex);
+  if (!m) return hex;
+  const r = parseInt(m[1].slice(0, 2), 16);
+  const g = parseInt(m[1].slice(2, 4), 16);
+  const b = parseInt(m[1].slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "right" | "left" }) {
+  const { totals, c, label, font, accent, muted } = useCommon(invoice);
+  return (
+    <div style={{ display: "flex", justifyContent: align === "right" ? "flex-end" : "flex-start", marginTop: 24 }}>
+      <div style={{ width: 300, fontSize: 13 }}>
+        <Row l="Subtotal:" v={formatCurrency(totals.subtotal, c)} lc={muted} vc={font} />
+        <Row l="Total Tax:" v={formatCurrency(totals.tax, c)} lc={muted} vc={font} />
+        {invoice.meta.discountPercent > 0 && (
+          <Row
+            l={`Discount (${invoice.meta.discountPercent}%):`}
+            v={`− ${formatCurrency(totals.discount, c)}`}
+            lc={muted}
+            vc={accent}
+          />
+        )}
+        <div style={{ height: 1, background: withAlpha(font, 0.15), margin: "10px 0" }} />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: label }}>Total:</span>
+          <span style={{ fontSize: 22, fontWeight: 800, color: accent }}>
+            {formatCurrency(totals.grandTotal, c)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({ l, v, lc, vc }: { l: string; v: string; lc: string; vc: string }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
+      <span style={{ color: lc }}>{l}</span>
+      <span style={{ color: vc, fontWeight: 600 }}>{v}</span>
+    </div>
+  );
+}
+
+function NotesBlock({ notes, labelColor, fontColor }: { notes: string; labelColor: string; fontColor: string }) {
+  if (!notes) return null;
+  return (
+    <div style={{ marginTop: 40 }}>
+      <div style={{ fontSize: 10, color: withAlpha(labelColor, 0.6), letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>
+        Notes:
+      </div>
+      <div style={{ fontSize: 11, color: withAlpha(fontColor, 0.75), whiteSpace: "pre-line", lineHeight: 1.6 }}>
+        {notes}
+      </div>
+    </div>
+  );
+}
+
+function Th({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+  return (
+    <th style={{ padding: "10px 12px", fontSize: 10, letterSpacing: 1, textAlign: "center", fontWeight: 600, ...style }}>
+      {children}
+    </th>
+  );
+}
+function Td({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+  return <td style={{ padding: "12px", textAlign: "center", ...style }}>{children}</td>;
+}
+
+/* ---------------- STANDARD (original) ---------------- */
+
+function Standard({ invoice }: { invoice: Invoice }) {
+  const { meta, business, client, items, notes } = invoice;
+  const { c, label, font, accent, muted } = useCommon(invoice);
+  return (
+    <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 24 }}>
         <div>
           <div style={{ fontSize: 42, fontWeight: 800, color: accent, letterSpacing: 1 }}>INVOICE</div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a", marginTop: 6 }}>{business.name}</div>
-          <div style={{ fontSize: 12, color: "#64748b", whiteSpace: "pre-line", marginTop: 4 }}>{business.address}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: label, marginTop: 6 }}>{business.name}</div>
+          <div style={{ fontSize: 12, color: muted, whiteSpace: "pre-line", marginTop: 4 }}>{business.address}</div>
         </div>
         <div style={{ textAlign: "right" }}>
           {business.logoDataUrl && (
             <img src={business.logoDataUrl} alt="" style={{ maxHeight: 56, marginBottom: 8, marginLeft: "auto" }} />
           )}
-          <div style={{ fontSize: 10, color: "#94a3b8", letterSpacing: 2, textTransform: "uppercase" }}>Invoice Number</div>
+          <div style={{ fontSize: 10, color: withAlpha(label, 0.6), letterSpacing: 2, textTransform: "uppercase" }}>Invoice Number</div>
           <div style={{ fontSize: 20, fontWeight: 700, color: accent }}>{meta.invoiceNumber}</div>
         </div>
       </div>
 
       <div style={{ height: 2, background: accent, opacity: 0.25, margin: "24px 0" }} />
 
-      {/* Bill to + dates */}
       <div style={{ display: "flex", justifyContent: "space-between", gap: 24 }}>
         <div style={{ maxWidth: "60%" }}>
-          <div style={{ fontSize: 10, color: "#94a3b8", letterSpacing: 2, textTransform: "uppercase" }}>Bill To:</div>
-          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 6 }}>{client.name}</div>
-          <div style={{ fontSize: 12, color: "#475569", whiteSpace: "pre-line", marginTop: 4 }}>{client.address}</div>
+          <div style={{ fontSize: 10, color: withAlpha(label, 0.6), letterSpacing: 2, textTransform: "uppercase" }}>Bill To:</div>
+          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 6, color: label }}>{client.name}</div>
+          <div style={{ fontSize: 12, color: muted, whiteSpace: "pre-line", marginTop: 4 }}>{client.address}</div>
         </div>
         <div style={{ textAlign: "right", fontSize: 12 }}>
-          <div style={{ color: accent, marginBottom: 4 }}>
-            <span style={{ color: "#94a3b8", marginRight: 6 }}>Issue Date</span>
-            <b style={{ color: "#0f172a" }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
+          <div style={{ marginBottom: 4 }}>
+            <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Issue Date</span>
+            <b style={{ color: font }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
           </div>
           {meta.dueDate && (
-            <div style={{ color: accent }}>
-              <span style={{ color: "#94a3b8", marginRight: 6 }}>Due Date</span>
-              <b style={{ color: "#0f172a" }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
+            <div>
+              <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Due Date</span>
+              <b style={{ color: font }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
             </div>
           )}
         </div>
       </div>
 
-      {/* Items table */}
-      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 24, fontSize: 12 }}>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 24, fontSize: 12, color: font }}>
         <thead>
-          <tr style={{ background: `${accent}15`, color: "#334155" }}>
+          <tr style={{ background: withAlpha(accent, 0.08), color: label }}>
             <Th style={{ textAlign: "left" }}>DESCRIPTION</Th>
             <Th>QTY</Th>
             <Th>UNIT PRICE</Th>
@@ -104,7 +231,7 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
                 <Td style={{ textAlign: "left" }}>{it.description || "—"}</Td>
                 <Td style={{ color: accent, fontWeight: 600 }}>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
@@ -117,71 +244,220 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
         </tbody>
       </table>
 
-      {/* Totals */}
-      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 24 }}>
-        <div style={{ width: 280, fontSize: 13 }}>
-          <TotalRow label="Subtotal:" value={formatCurrency(totals.subtotal, c)} />
-          <TotalRow label="Total Tax:" value={formatCurrency(totals.tax, c)} />
-          {meta.discountPercent > 0 && (
-            <TotalRow
-              label={`Discount (${meta.discountPercent}%):`}
-              value={`− ${formatCurrency(totals.discount, c)}`}
-              color={accent}
-            />
+      <TotalsBlock invoice={invoice} />
+      <NotesBlock notes={notes} labelColor={label} fontColor={font} />
+    </>
+  );
+}
+
+/* ---------------- SPREADSHEET ---------------- */
+
+function Spreadsheet({ invoice }: { invoice: Invoice }) {
+  const { meta, business, client, items, notes } = invoice;
+  const { c, label, font, accent, muted } = useCommon(invoice);
+  const border = `1px solid ${withAlpha(font, 0.25)}`;
+  const cell: CSSProperties = { border, padding: "8px 10px", fontSize: 12 };
+  return (
+    <>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 24 }}>
+        <div>
+          {business.logoDataUrl && (
+            <img src={business.logoDataUrl} alt="" style={{ maxHeight: 48, marginBottom: 6 }} />
           )}
-          <div style={{ height: 1, background: "#e2e8f0", margin: "10px 0" }} />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 16, fontWeight: 700 }}>Total:</span>
-            <span style={{ fontSize: 22, fontWeight: 800, color: accent }}>{formatCurrency(totals.grandTotal, c)}</span>
-          </div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: label }}>{business.name}</div>
+          <div style={{ fontSize: 11, color: muted, whiteSpace: "pre-line", marginTop: 4 }}>{business.address}</div>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <div style={{ fontSize: 28, fontWeight: 800, color: accent, letterSpacing: 1 }}>TAX INVOICE</div>
         </div>
       </div>
 
-      {/* Notes */}
-      {notes && (
-        <div style={{ marginTop: 40 }}>
-          <div style={{ fontSize: 10, color: "#94a3b8", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>Notes:</div>
-          <div style={{ fontSize: 11, color: "#475569", whiteSpace: "pre-line", lineHeight: 1.6 }}>{notes}</div>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 20 }}>
+        <tbody>
+          <tr>
+            <td style={{ ...cell, width: "50%" }}>
+              <div style={{ fontSize: 10, color: withAlpha(label, 0.6), textTransform: "uppercase", letterSpacing: 1 }}>Bill To</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: label, marginTop: 2 }}>{client.name}</div>
+              <div style={{ fontSize: 11, color: muted, whiteSpace: "pre-line" }}>{client.address}</div>
+            </td>
+            <td style={cell}>
+              <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
+              <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
+              {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 16, fontSize: 12, color: font }}>
+        <thead>
+          <tr style={{ background: withAlpha(accent, 0.1), color: label }}>
+            <th style={{ ...cell, textAlign: "left" }}>Item &amp; Description</th>
+            <th style={cell}>Qty</th>
+            <th style={cell}>Rate</th>
+            <th style={{ ...cell, textAlign: "right" }}>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((it) => {
+            const g = computeLine(it, invoice.taxInclusive).gross;
+            return (
+              <tr key={it.id}>
+                <td style={{ ...cell, textAlign: "left" }}>{it.description || "—"}</td>
+                <td style={{ ...cell, textAlign: "center" }}>{it.quantity}</td>
+                <td style={{ ...cell, textAlign: "center" }}>{formatCurrency(it.unitPrice, c)}</td>
+                <td style={{ ...cell, textAlign: "right", fontWeight: 600 }}>{formatCurrency(g, c)}</td>
+              </tr>
+            );
+          })}
+          {Array.from({ length: Math.max(0, 4 - items.length) }).map((_, i) => (
+            <tr key={`e${i}`}>
+              <td style={cell}>&nbsp;</td>
+              <td style={cell}></td>
+              <td style={cell}></td>
+              <td style={cell}></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <TotalsBlock invoice={invoice} />
+      <NotesBlock notes={notes} labelColor={label} fontColor={font} />
+    </>
+  );
+}
+
+function MetaRow({ k, v, muted, font }: { k: string; v: string; muted: string; font: string }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0" }}>
+      <span style={{ color: muted }}>{k}</span>
+      <span style={{ color: font, fontWeight: 600 }}>{v}</span>
+    </div>
+  );
+}
+
+/* ---------------- CONTINENTAL ---------------- */
+
+function Continental({ invoice }: { invoice: Invoice }) {
+  const { meta, business, client, items, notes } = invoice;
+  const { totals, c, label, font, accent, muted } = useCommon(invoice);
+  return (
+    <>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 24 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: label }}>{business.name}</div>
+          <div style={{ fontSize: 11, color: muted, whiteSpace: "pre-line", marginTop: 4 }}>{business.address}</div>
+          <div style={{ marginTop: 18, fontSize: 34, fontWeight: 800, color: label, letterSpacing: 1 }}>INVOICE</div>
+          <div style={{ fontSize: 13, color: accent, fontWeight: 600 }}>#{meta.invoiceNumber}</div>
+          <div style={{ marginTop: 12, fontSize: 11, color: muted }}>Balance Due</div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: label }}>{formatCurrency(totals.grandTotal, c)}</div>
         </div>
-      )}
-
-      {/* Footer */}
-      <div
-        style={{
-          position: "absolute",
-          left: 56,
-          right: 56,
-          bottom: 32,
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 10,
-          color: "#94a3b8",
-          borderTop: "1px solid #e2e8f0",
-          paddingTop: 12,
-        }}
-      >
-        <span>Thank you for your business!</span>
-        <span>Page 1 of 1</span>
+        <div style={{ textAlign: "right" }}>
+          {business.logoDataUrl && (
+            <img src={business.logoDataUrl} alt="" style={{ maxHeight: 64, marginLeft: "auto" }} />
+          )}
+        </div>
       </div>
-    </div>
-  );
-});
 
-function Th({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
-  return (
-    <th style={{ padding: "10px 12px", fontSize: 10, letterSpacing: 1, textAlign: "center", fontWeight: 600, ...style }}>
-      {children}
-    </th>
+      <div style={{ height: 1, background: withAlpha(font, 0.15), margin: "20px 0" }} />
+
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 24, fontSize: 12 }}>
+        <div>
+          <div style={{ fontSize: 10, color: muted, textTransform: "uppercase", letterSpacing: 1 }}>Bill To</div>
+          <div style={{ fontWeight: 700, color: label, marginTop: 4 }}>{client.name}</div>
+          <div style={{ color: muted, whiteSpace: "pre-line" }}>{client.address}</div>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
+          {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+        </div>
+      </div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 22, fontSize: 12, color: font }}>
+        <thead>
+          <tr style={{ background: label, color: invoice.meta.backgroundColor }}>
+            <Th style={{ textAlign: "left" }}>Item &amp; Description</Th>
+            <Th>Qty</Th>
+            <Th>Rate</Th>
+            <Th style={{ textAlign: "right" }}>Amount</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((it) => {
+            const g = computeLine(it, invoice.taxInclusive).gross;
+            return (
+              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
+                <Td style={{ textAlign: "left", color: accent, fontWeight: 600 }}>{it.description || "—"}</Td>
+                <Td>{it.quantity}</Td>
+                <Td>{formatCurrency(it.unitPrice, c)}</Td>
+                <Td style={{ textAlign: "right", fontWeight: 700 }}>{formatCurrency(g, c)}</Td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <TotalsBlock invoice={invoice} />
+      <NotesBlock notes={notes} labelColor={label} fontColor={font} />
+    </>
   );
 }
-function Td({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
-  return <td style={{ padding: "12px", textAlign: "center", ...style }}>{children}</td>;
-}
-function TotalRow({ label, value, color }: { label: string; value: string; color?: string }) {
+
+/* ---------------- COMPACT ---------------- */
+
+function Compact({ invoice }: { invoice: Invoice }) {
+  const { meta, business, client, items, notes } = invoice;
+  const { c, label, font, accent, muted } = useCommon(invoice);
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
-      <span style={{ color: color ?? "#64748b" }}>{label}</span>
-      <span style={{ color: color ?? "#0f172a", fontWeight: 600 }}>{value}</span>
-    </div>
+    <>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 24 }}>
+        <div>
+          {business.logoDataUrl && (
+            <img src={business.logoDataUrl} alt="" style={{ maxHeight: 56, marginBottom: 8 }} />
+          )}
+          <div style={{ fontSize: 13, fontWeight: 700, color: label }}>{business.name}</div>
+          <div style={{ fontSize: 11, color: muted, whiteSpace: "pre-line", marginTop: 2 }}>{business.address}</div>
+        </div>
+        <div style={{ textAlign: "right", fontSize: 12 }}>
+          <div style={{ fontSize: 26, fontWeight: 800, color: label }}>INVOICE</div>
+          <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
+          <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
+          {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+        </div>
+      </div>
+
+      <div style={{ marginTop: 16, fontSize: 11 }}>
+        <div style={{ color: muted, textTransform: "uppercase", letterSpacing: 1 }}>Bill To</div>
+        <div style={{ fontWeight: 700, color: label, marginTop: 2 }}>{client.name}</div>
+        <div style={{ color: muted, whiteSpace: "pre-line" }}>{client.address}</div>
+      </div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 16, fontSize: 12, color: font }}>
+        <thead>
+          <tr style={{ background: withAlpha(accent, 0.08), color: label }}>
+            <Th style={{ textAlign: "left" }}>Item &amp; Description</Th>
+            <Th>Qty</Th>
+            <Th>Rate</Th>
+            <Th style={{ textAlign: "right" }}>Amount</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((it) => {
+            const g = computeLine(it, invoice.taxInclusive).gross;
+            return (
+              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.08)}` }}>
+                <Td style={{ textAlign: "left", color: accent, fontWeight: 600 }}>{it.description || "—"}</Td>
+                <Td>{it.quantity}</Td>
+                <Td>{formatCurrency(it.unitPrice, c)}</Td>
+                <Td style={{ textAlign: "right", fontWeight: 700 }}>{formatCurrency(g, c)}</Td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <TotalsBlock invoice={invoice} />
+      <NotesBlock notes={notes} labelColor={label} fontColor={font} />
+    </>
   );
 }
