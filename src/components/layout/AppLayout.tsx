@@ -55,7 +55,7 @@ function Shell() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-6 py-4">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 lg:px-8 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
               <FileText className="h-5 w-5" />
@@ -89,7 +89,7 @@ function Shell() {
         </div>
 
         {/* Tabs */}
-        <div className="mx-auto max-w-[1400px] px-6 pb-3">
+        <div className="mx-auto max-w-[1600px] px-4 lg:px-8 pb-3">
           <div className="flex flex-wrap gap-1">
             <TabBtn active={tab === "editor"} onClick={() => setTab("editor")} icon={<FileText className="h-4 w-4" />} label="Editor" />
             <TabBtn active={tab === "bulk"} onClick={() => setTab("bulk")} icon={<Upload className="h-4 w-4" />} label="Bulk Upload" />
@@ -105,7 +105,7 @@ function Shell() {
       </header>
 
       {/* Body */}
-      <div className="mx-auto grid max-w-[1400px] gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,860px)]">
+      <div className="mx-auto grid max-w-[1600px] gap-6 px-4 lg:px-8 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,860px)]">
         <div className="min-w-0">
           {tab === "editor" && <EditorTab />}
           {tab === "bulk" && <BulkUploadTab />}
@@ -113,10 +113,8 @@ function Shell() {
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-[132px] lg:h-[calc(100vh-152px)] lg:overflow-y-auto print:h-auto print:overflow-visible">
-          <div className="mx-auto" style={{ maxWidth: 820 }}>
-            <div style={{ transform: "scale(0.94)", transformOrigin: "top center" }}>
-              <InvoicePreview ref={previewRef} />
-            </div>
+          <div className="mx-auto w-full max-w-[820px]">
+            <InvoicePreview ref={previewRef} />
           </div>
         </div>
       </div>
