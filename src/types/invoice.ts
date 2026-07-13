@@ -24,6 +24,8 @@ export interface LineItem {
   taxEnabled: boolean;
 }
 
+export type TemplateStyle = "standard" | "spreadsheet" | "continental" | "compact";
+
 export interface InvoiceMeta {
   invoiceNumber: string;
   status: InvoiceStatus;
@@ -34,6 +36,10 @@ export interface InvoiceMeta {
   discountPercent: number;
   primaryColor: string;
   fontFamily: string;
+  templateStyle: TemplateStyle;
+  backgroundColor: string;
+  labelColor: string;
+  fontColor: string;
 }
 
 export interface Invoice {

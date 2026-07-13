@@ -94,8 +94,11 @@ const InvoiceContext = createContext<Ctx | null>(null);
 
 export function InvoiceProvider({ children }: { children: ReactNode }) {
   const [invoice, dispatch] = useReducer(reducer, undefined, () => {
-    if (typeof window === "undefined") return createDefaultInvoice();
-    return lsGet<Invoice>(DRAFT_KEY, createDefaultInvoice());
+    const def = createDefaultInvoice();
+    if (typeof window === "undefined") return def;
+    const stored = lsGet<Invoice>(DRAFT_KEY, def);
+    // Backfill any newly added meta fields on older drafts
+    return { ...def, ...stored, meta: { ...def.meta, ...stored.meta } };
   });
 
   useAutosave(DRAFT_KEY, invoice, 500);
