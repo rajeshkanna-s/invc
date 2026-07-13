@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import { Copy, FileText, Trash2 } from "lucide-react";
+import { useInvoice, HISTORY_KEY } from "@/context/InvoiceContext";
+import { lsGet, lsSet } from "@/hooks/useLocalStorage";
+import type { Invoice } from "@/types/invoice";
+import { computeTotals } from "@/utils/calculations";
+import { formatCurrency } from "@/utils/currencyFormatter";
+import { newId } from "@/utils/idGenerator";
+
+export function HistoryTab({ onOpen }: { onOpen?: () => void }) {
+  const { dispatch } = useInvoice();
+  const [list, setList] = useState<Invoice[]>([]);
+
+  const refresh = () => setList(lsGet<Invoice[]>(HISTORY_KEY, []));
+  useEffect(() => {
+    refresh();
+    const handler = () => refresh();
+    window.addEventListener("invoice-history-changed", handler);
+    return () => window.removeEventListener("invoice-history-changed", handler);
+  }, []);
+
+  const persist = (next: Invoice[]) => {
+    lsSet(HISTORY_KEY, next);
+    setList(next);
+  };
+
+  const open = (inv: Invoice) => {
+    dispatch({ type: "REPLACE", invoice: inv });
+    onOpen?.();
+  };
+
+  const duplicate = (inv: Invoice) => {
+    persist([{ ...inv, id: newId(), meta: { ...inv.meta, invoiceNumber: `${inv.meta.invoiceNumber}-COPY` }, updatedAt: new Date().toISOString() }, ...list]);
+  };
+
+  const remove = (id: string) => persist(list.filter((i) => i.id !== id));
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-100 px-5 py-4">
+        <h3 className="text-base font-semibold text-slate-900">Invoice History</h3>
+        <p className="text-xs text-slate-500">Saved invoices are stored locally in your browser.</p>
+      </div>
+      <div className="p-5">
+        {list.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            No saved invoices yet. Use the “Save” button in the header to add one.
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {list.map((inv) => {
+              const t = computeTotals(inv);
+              return (
+                <li key={inv.id} className="flex items-center justify-between gap-3 py-3">
+                  <button type="button" onClick={() => open(inv)} className="min-w-0 flex-1 text-left">
+                    <div className="truncate text-sm font-semibold text-slate-900">{inv.meta.invoiceNumber}</div>
+                    <div className="truncate text-xs text-slate-500">
+                      {inv.client.name} · {formatCurrency(t.grandTotal, inv.meta.currency)} · <span className="capitalize">{inv.meta.status}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400">Updated {new Date(inv.updatedAt).toLocaleString()}</div>
+                  </button>
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => open(inv)} title="Open" className="rounded p-1.5 text-slate-500 hover:bg-slate-100">
+                      <FileText className="h-4 w-4" />
+                    </button>
+                    <button onClick={() => duplicate(inv)} title="Duplicate" className="rounded p-1.5 text-slate-500 hover:bg-slate-100">
+                      <Copy className="h-4 w-4" />
+                    </button>
+                    <button onClick={() => remove(inv.id)} title="Delete" className="rounded p-1.5 text-rose-600 hover:bg-rose-50">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function useHistoryCount() {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const read = () => setN(lsGet<Invoice[]>(HISTORY_KEY, []).length);
+    read();
+    window.addEventListener("invoice-history-changed", read);
+    window.addEventListener("storage", read);
+    return () => {
+      window.removeEventListener("invoice-history-changed", read);
+      window.removeEventListener("storage", read);
+    };
+  }, []);
+  return n;
+}

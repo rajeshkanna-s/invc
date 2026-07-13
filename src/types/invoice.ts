@@ -1,68 +1,50 @@
+export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue";
+export type DateFormat = "long" | "short" | "iso" | "us";
+
 export interface BusinessDetails {
   name: string;
   logoDataUrl?: string;
   address: string;
-  email: string;
-  phone: string;
-  website?: string;
-  taxId?: string;
 }
 
 export interface ClientDetails {
   name: string;
-  company?: string;
   address: string;
-  email: string;
-  phone?: string;
 }
 
 export interface LineItem {
   id: string;
   description: string;
+  hsn?: string;
+  notes?: string;
   quantity: number;
   unitPrice: number;
-  taxPercent: number;
-  discountPercent: number;
+  tax1Percent: number;
+  tax2Percent: number;
+  taxEnabled: boolean;
 }
-
-export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue";
 
 export interface InvoiceMeta {
   invoiceNumber: string;
-  invoiceDate: string;
-  dueDate: string;
-  poNumber?: string;
-  currency: string;
   status: InvoiceStatus;
-}
-
-export type TemplateId = "classic" | "modern" | "minimal" | "bold";
-export type LogoPosition = "left" | "center" | "right";
-export type AccentStyle = "solid" | "outline" | "gradient";
-
-export interface DesignSettings {
-  templateId: TemplateId;
-  fontFamily: string;
+  issueDate: string; // yyyy-mm-dd
+  dueDate: string;
+  dateFormat: DateFormat;
+  currency: string;
+  discountPercent: number;
   primaryColor: string;
-  secondaryColor: string;
-  textColor: string;
-  backgroundColor: string;
-  fontSizeScale: number;
-  accentStyle: AccentStyle;
-  logoPosition: LogoPosition;
+  fontFamily: string;
 }
 
 export interface Invoice {
   id: string;
+  templateId: string;
   business: BusinessDetails;
   client: ClientDetails;
   meta: InvoiceMeta;
   items: LineItem[];
-  notes?: string;
-  terms?: string;
-  shipping?: number;
-  signatureDataUrl?: string;
-  design: DesignSettings;
+  notes: string;
+  taxInclusive: boolean;
   createdAt: string;
   updatedAt: string;
 }
