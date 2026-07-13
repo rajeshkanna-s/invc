@@ -70,7 +70,7 @@ export function ItemsSection() {
           const more = openMoreMap[it.id] ?? false;
           return (
             <div key={it.id} className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_90px_140px]">
+              <div className="space-y-3">
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <span className="text-xs font-medium text-slate-600">Description</span>
@@ -78,32 +78,34 @@ export function ItemsSection() {
                   </div>
                   <input
                     value={it.description}
-                    maxLength={30}
+                    maxLength={120}
+                    placeholder="e.g. Website Development"
                     onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { description: e.target.value } })}
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
-                  <div className="mt-1 text-right text-[11px] text-slate-400">{it.description.length}/30</div>
                 </div>
-                <div>
-                  <span className="mb-1.5 block text-xs font-medium text-slate-600">Qty</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={it.quantity}
-                    onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { quantity: parseFloat(e.target.value) || 0 } })}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
-                </div>
-                <div>
-                  <span className="mb-1.5 block text-xs font-medium text-slate-600">Unit Price {sym}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={it.unitPrice}
-                    onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { unitPrice: parseFloat(e.target.value) || 0 } })}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-[110px_1fr]">
+                  <div>
+                    <span className="mb-1.5 block text-xs font-medium text-slate-600">Qty</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={it.quantity}
+                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { quantity: parseFloat(e.target.value) || 0 } })}
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    />
+                  </div>
+                  <div>
+                    <span className="mb-1.5 block text-xs font-medium text-slate-600">Unit Price {sym}</span>
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={it.unitPrice}
+                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { unitPrice: parseFloat(e.target.value) || 0 } })}
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    />
+                  </div>
                 </div>
               </div>
 
