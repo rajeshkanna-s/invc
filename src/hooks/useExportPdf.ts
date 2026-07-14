@@ -27,13 +27,23 @@ export function useExportPdf() {
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
     const ratio = img.height / img.width;
-    const imgW = pageW;
-    const imgH = pageW * ratio;
+    const fullH = pageW * ratio;
 
-    if (imgH <= pageH) {
-      pdf.addImage(dataUrl, "PNG", 0, 0, imgW, imgH);
+    // Fit-to-one-page threshold: if the rendered invoice is only slightly
+    // taller than an A4 page (i.e. no real overflow from extra items),
+    // scale it down so it fits on a single page. Only paginate when the
+    // content genuinely overflows (e.g. many line items added).
+    const singlePageTolerance = 1.15; // up to 15% taller still fits one page
+
+    if (fullH <= pageH * singlePageTolerance) {
+      const scale = Math.min(1, pageH / fullH);
+      const imgW = pageW * scale;
+      const imgH = fullH * scale;
+      const x = (pageW - imgW) / 2;
+      pdf.addImage(dataUrl, "PNG", x, 0, imgW, imgH);
     } else {
-      // Slice the image into A4-height pages
+      // Genuine overflow — slice into multiple A4 pages at full width
+      const imgW = pageW;
       const pxPerPt = img.width / pageW;
       const pageHpx = pageH * pxPerPt;
       const canvas = document.createElement("canvas");
@@ -48,11 +58,12 @@ export function useExportPdf() {
         ctx.drawImage(img, 0, -y);
         const data = canvas.toDataURL("image/png");
         if (!first) pdf.addPage();
-        pdf.addImage(data, "PNG", 0, 0, pageW, pageH);
+        pdf.addImage(data, "PNG", 0, 0, imgW, pageH);
         first = false;
         y += pageHpx;
       }
     }
+
 
     pdf.save(filename);
   }, []);
