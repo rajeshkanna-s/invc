@@ -88,6 +88,7 @@ export interface Invoice {
   notes: string;
   taxInclusive: boolean;
   payment?: PaymentDetails;
+  customColumns?: CustomColumn[];
   createdAt: string;
   updatedAt: string;
 }
