@@ -41,7 +41,9 @@ export interface InvoiceMeta {
   labelColor: string;
   fontColor: string;
   showDueDate?: boolean;
-  taxColumns?: "both" | "tax1" | "tax2";
+  taxColumns?: "both" | "tax1" | "tax2" | "none";
+  tax1Label?: string;
+  tax2Label?: string;
   showFooter?: boolean;
   footerText?: string;
 }

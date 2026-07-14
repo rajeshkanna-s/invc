@@ -182,7 +182,7 @@ export function ItemsSection() {
 
               <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-3">
                 <div>
-                  <span className="mb-1.5 block text-xs font-medium text-slate-600">Tax 1 (%)</span>
+                  <span className="mb-1.5 block text-xs font-medium text-slate-600">{invoice.meta.tax1Label ?? "Tax 1"} (%)</span>
                   <input
                     type="number"
                     min={0}
@@ -193,7 +193,7 @@ export function ItemsSection() {
                   />
                 </div>
                 <div>
-                  <span className="mb-1.5 block text-xs font-medium text-slate-600">Tax 2 (%)</span>
+                  <span className="mb-1.5 block text-xs font-medium text-slate-600">{invoice.meta.tax2Label ?? "Tax 2"} (%)</span>
                   <input
                     type="number"
                     min={0}

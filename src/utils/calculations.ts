@@ -29,12 +29,13 @@ export interface Totals {
 }
 
 export function computeTotals(invoice: Invoice): Totals {
+  const noTax = (invoice.meta.taxColumns ?? "both") === "none";
   let subtotal = 0;
   let tax = 0;
   for (const it of invoice.items) {
     const c = computeLine(it, invoice.taxInclusive);
     subtotal += c.net;
-    tax += c.tax;
+    if (!noTax) tax += c.tax;
   }
   const discount = subtotal * ((invoice.meta.discountPercent || 0) / 100);
   const grandTotal = subtotal + tax - discount;

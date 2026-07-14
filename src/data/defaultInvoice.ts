@@ -30,6 +30,8 @@ export function createDefaultInvoice(): Invoice {
       fontColor: "#0f172a",
       showDueDate: true,
       taxColumns: "both",
+      tax1Label: "SGST",
+      tax2Label: "CGST",
       showFooter: true,
       footerText: "Thank you for your business!",
 

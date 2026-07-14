@@ -300,7 +300,9 @@ function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "
     <div data-pdf-block="totals" style={{ display: "flex", justifyContent: align === "right" ? "flex-end" : "flex-start", marginTop: 24 }}>
       <div style={{ width: 300, fontSize: 13 }}>
         <Row l="Subtotal:" v={formatCurrency(totals.subtotal, c)} lc={muted} vc={font} />
-        <Row l="Total Tax:" v={formatCurrency(totals.tax, c)} lc={muted} vc={font} />
+        {(invoice.meta.taxColumns ?? "both") !== "none" && (
+          <Row l="Total Tax:" v={formatCurrency(totals.tax, c)} lc={muted} vc={font} />
+        )}
         {invoice.meta.discountPercent > 0 && (
           <Row
             l={`Discount (${invoice.meta.discountPercent}%):`}
@@ -441,8 +443,8 @@ function Standard({ invoice }: { invoice: Invoice }) {
             <Th style={{ textAlign: "left" }}>DESCRIPTION</Th>
             <Th>QTY</Th>
             <Th>UNIT PRICE</Th>
-            {(meta.taxColumns ?? "both") !== "tax2" && <Th>TAX 1%</Th>}
-            {(meta.taxColumns ?? "both") !== "tax1" && <Th>TAX 2%</Th>}
+            {(meta.taxColumns ?? "both") !== "tax2" && (meta.taxColumns ?? "both") !== "none" && <Th>{(meta.tax1Label ?? "SGST").toUpperCase()} %</Th>}
+            {(meta.taxColumns ?? "both") !== "tax1" && (meta.taxColumns ?? "both") !== "none" && <Th>{(meta.tax2Label ?? "CGST").toUpperCase()} %</Th>}
             <Th style={{ textAlign: "right" }}>TOTAL</Th>
           </tr>
         </thead>
@@ -454,8 +456,8 @@ function Standard({ invoice }: { invoice: Invoice }) {
                 <Td style={{ textAlign: "left" }}>{it.description || "—"}</Td>
                 <Td style={{ color: accent, fontWeight: 600 }}>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
-                {(meta.taxColumns ?? "both") !== "tax2" && <Td>{it.taxEnabled ? `${it.tax1Percent}%` : "N/A"}</Td>}
-                {(meta.taxColumns ?? "both") !== "tax1" && <Td>{it.taxEnabled ? `${it.tax2Percent}%` : "N/A"}</Td>}
+                {(meta.taxColumns ?? "both") !== "tax2" && (meta.taxColumns ?? "both") !== "none" && <Td>{it.taxEnabled ? `${it.tax1Percent}%` : "N/A"}</Td>}
+                {(meta.taxColumns ?? "both") !== "tax1" && (meta.taxColumns ?? "both") !== "none" && <Td>{it.taxEnabled ? `${it.tax2Percent}%` : "N/A"}</Td>}
                 <Td style={{ textAlign: "right", fontWeight: 700 }}>{formatCurrency(g, c)}</Td>
               </tr>
             );
