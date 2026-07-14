@@ -533,6 +533,9 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
         </tbody>
       </table>
 
+      {invoice.customColumns?.length ? (
+        <CustomTable invoice={invoice} variant="spreadsheet" />
+      ) : (
       <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 16, fontSize: 12, color: font }}>
         <thead>
           <tr style={{ background: withAlpha(accent, 0.1), color: label }}>
@@ -564,6 +567,7 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
           ))}
         </tbody>
       </table>
+      )}
 
       <TotalsBlock invoice={invoice} />
       <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
