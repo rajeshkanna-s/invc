@@ -6,6 +6,7 @@ import type { LineItem } from "@/types/invoice";
 export interface SavedItem {
   id: string;
   description: string;
+  quantity: number;
   unitPrice: number;
   tax1Percent: number;
   tax2Percent: number;
@@ -14,7 +15,20 @@ export interface SavedItem {
   notes?: string;
 }
 
-export const loadSavedItems = (): SavedItem[] => lsGet<SavedItem[]>(SAVED_ITEMS_KEY, []);
+const normalize = (s: Partial<SavedItem> & { id: string; description: string }): SavedItem => ({
+  id: s.id,
+  description: s.description,
+  quantity: typeof s.quantity === "number" && s.quantity > 0 ? s.quantity : 1,
+  unitPrice: s.unitPrice ?? 0,
+  tax1Percent: s.tax1Percent ?? 0,
+  tax2Percent: s.tax2Percent ?? 0,
+  taxEnabled: !!s.taxEnabled,
+  hsn: s.hsn,
+  notes: s.notes,
+});
+
+export const loadSavedItems = (): SavedItem[] =>
+  lsGet<SavedItem[]>(SAVED_ITEMS_KEY, []).map(normalize);
 
 const emitChange = () => {
   if (typeof window !== "undefined") {
@@ -31,6 +45,7 @@ export const addSavedItemFromLine = (item: LineItem): SavedItem => {
   const saved: SavedItem = {
     id: newId(),
     description: item.description || "Untitled item",
+    quantity: item.quantity || 1,
     unitPrice: item.unitPrice,
     tax1Percent: item.tax1Percent,
     tax2Percent: item.tax2Percent,
@@ -39,7 +54,6 @@ export const addSavedItemFromLine = (item: LineItem): SavedItem => {
     notes: item.notes,
   };
   const list = loadSavedItems();
-  // Avoid exact duplicates by description + price
   const dupIdx = list.findIndex(
     (s) => s.description.trim().toLowerCase() === saved.description.trim().toLowerCase() && s.unitPrice === saved.unitPrice
   );
@@ -60,5 +74,6 @@ export const savedItemToLinePatch = (s: SavedItem): Partial<LineItem> => ({
   taxEnabled: s.taxEnabled,
   hsn: s.hsn,
   notes: s.notes,
-  quantity: 1,
+  quantity: s.quantity || 1,
 });
+
