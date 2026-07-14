@@ -186,6 +186,14 @@ export function ItemsSection() {
           );
         })}
       </div>
+
+      <button
+        type="button"
+        onClick={() => dispatch({ type: "ADD_ITEM" })}
+        className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+      >
+        <Plus className="h-4 w-4" /> Add Item
+      </button>
     </Card>
   );
 }
