@@ -325,9 +325,11 @@ function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "
             </div>
             <div style={{ height: 1, background: withAlpha(font, 0.15), margin: "6px 0" }} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: label }}>Balance Due:</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: label }}>
+                {invoice.meta.status === "paid" ? "Balance Paid:" : "Balance Due:"}
+              </span>
               <span style={{ fontSize: 18, fontWeight: 800, color: accent }}>
-                {formatCurrency(totals.amountDue, c)}
+                {invoice.meta.status === "paid" ? formatCurrency(0, c) : formatCurrency(totals.amountDue, c)}
               </span>
             </div>
           </>
