@@ -144,6 +144,40 @@ export function PaymentSection() {
         })}
       </div>
 
+      <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+        <label className="flex items-center justify-between gap-2 text-sm text-slate-700">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <span className="inline-flex h-6 items-center rounded-md border border-emerald-500 bg-emerald-50 px-1.5 text-[10px] font-bold tracking-widest text-emerald-700">
+              PAID
+            </span>
+            Show PAID seal on invoice
+          </span>
+          <input
+            type="checkbox"
+            checked={pay.seal?.enabled ?? false}
+            onChange={(e) =>
+              dispatch({
+                type: "PATCH_PAYMENT",
+                patch: {
+                  seal: {
+                    enabled: e.target.checked,
+                    x: pay.seal?.x ?? 520,
+                    y: pay.seal?.y ?? 760,
+                    rotation: pay.seal?.rotation ?? -18,
+                  },
+                },
+              })
+            }
+            className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+          />
+        </label>
+        {pay.seal?.enabled && (
+          <p className="mt-2 text-xs text-slate-500">
+            Drag the seal on the preview to place it anywhere on the invoice.
+          </p>
+        )}
+      </div>
+
       {selected && (
         <div className="mt-4 grid gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 sm:grid-cols-2">
           <div>

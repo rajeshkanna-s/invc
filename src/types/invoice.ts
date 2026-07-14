@@ -53,6 +53,7 @@ export interface PaymentDetails {
   method?: PaymentMethod;
   reference?: string;
   paidDate?: string;
+  seal?: { enabled: boolean; x: number; y: number; rotation?: number };
 }
 
 export interface Invoice {
