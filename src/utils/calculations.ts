@@ -26,6 +26,8 @@ export interface Totals {
   tax: number;
   discount: number;
   grandTotal: number;
+  advancePaid: number;
+  amountDue: number;
 }
 
 export function computeTotals(invoice: Invoice): Totals {
