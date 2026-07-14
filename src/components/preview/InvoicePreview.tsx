@@ -118,6 +118,8 @@ function PaidSeal({ date }: { date?: string }) {
 
   if (!seal?.enabled) return null;
   const rotation = seal.rotation ?? -18;
+  const style = seal.style ?? "classic";
+  const color = seal.color ?? "#059669";
   const current = pos ?? { x: seal.x, y: seal.y };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -130,7 +132,6 @@ function PaidSeal({ date }: { date?: string }) {
     if (!startRef.current) return;
     const dx = e.clientX - startRef.current.px;
     const dy = e.clientY - startRef.current.py;
-    // Clamp within page bounds (leave 40px inset)
     const nx = Math.max(20, Math.min(794 - 200, startRef.current.ox + dx));
     const ny = Math.max(20, Math.min(1123 - 100, startRef.current.oy + dy));
     setPos({ x: nx, y: ny });
@@ -140,10 +141,76 @@ function PaidSeal({ date }: { date?: string }) {
     startRef.current = null;
     dispatch({
       type: "PATCH_PAYMENT",
-      patch: { seal: { enabled: true, x: pos.x, y: pos.y, rotation } },
+      patch: { seal: { enabled: true, x: pos.x, y: pos.y, rotation, style, color } },
     });
     setPos(null);
   };
+
+  const wrapper: CSSProperties = {
+    position: "absolute",
+    left: current.x,
+    top: current.y,
+    transform: `rotate(${rotation}deg)`,
+    transformOrigin: "center",
+    cursor: "grab",
+    touchAction: "none",
+    userSelect: "none",
+    color,
+    fontWeight: 900,
+    textAlign: "center",
+    lineHeight: 1,
+  };
+
+  const dateEl = date ? (
+    <div style={{ fontSize: 9, letterSpacing: 2, marginTop: 4, fontWeight: 700, opacity: 0.85 }}>
+      {date}
+    </div>
+  ) : null;
+
+  let inner: ReactNode = null;
+  if (style === "classic") {
+    inner = (
+      <div style={{ padding: "10px 22px", border: `4px double ${color}`, borderRadius: 6, background: "rgba(255,255,255,0.35)", letterSpacing: 6, fontSize: 34 }}>
+        PAID
+        {dateEl}
+      </div>
+    );
+  } else if (style === "rounded") {
+    inner = (
+      <div style={{ padding: "12px 26px", border: `3px solid ${color}`, borderRadius: 999, background: "rgba(255,255,255,0.35)", letterSpacing: 5, fontSize: 30 }}>
+        PAID
+        {dateEl}
+      </div>
+    );
+  } else if (style === "round") {
+    inner = (
+      <div style={{ width: 130, height: 130, borderRadius: "50%", border: `4px solid ${color}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.35)", letterSpacing: 4, fontSize: 26 }}>
+        PAID
+        {dateEl}
+      </div>
+    );
+  } else if (style === "badge") {
+    inner = (
+      <div style={{ width: 140, height: 140, borderRadius: "50%", border: `3px solid ${color}`, boxShadow: `inset 0 0 0 6px rgba(255,255,255,0.6), inset 0 0 0 8px ${color}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.35)", letterSpacing: 4, fontSize: 26 }}>
+        <span style={{ fontSize: 10, letterSpacing: 3, opacity: 0.7 }}>★ VERIFIED ★</span>
+        <span style={{ marginTop: 2 }}>PAID</span>
+        {dateEl}
+      </div>
+    );
+  } else if (style === "ribbon") {
+    inner = (
+      <div style={{ position: "relative", padding: "12px 32px", background: color, color: "#fff", letterSpacing: 6, fontSize: 30, boxShadow: `0 2px 0 ${withAlpha(color, 0.5)}` }}>
+        <span style={{ position: "absolute", left: -10, top: "50%", transform: "translateY(-50%) rotate(45deg)", width: 20, height: 20, background: color, opacity: 0.6 }} />
+        <span style={{ position: "absolute", right: -10, top: "50%", transform: "translateY(-50%) rotate(45deg)", width: 20, height: 20, background: color, opacity: 0.6 }} />
+        <span style={{ position: "relative" }}>PAID</span>
+        {date && (
+          <div style={{ fontSize: 9, letterSpacing: 2, marginTop: 4, fontWeight: 700, position: "relative" }}>
+            {date}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -152,34 +219,9 @@ function PaidSeal({ date }: { date?: string }) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       data-pdf-seal
-      style={{
-        position: "absolute",
-        left: current.x,
-        top: current.y,
-        transform: `rotate(${rotation}deg)`,
-        transformOrigin: "center",
-        cursor: "grab",
-        touchAction: "none",
-        userSelect: "none",
-        padding: "10px 22px",
-        border: "4px double #059669",
-        borderRadius: 10,
-        color: "#059669",
-        background: "rgba(255,255,255,0.4)",
-        fontWeight: 900,
-        letterSpacing: 6,
-        fontSize: 34,
-        lineHeight: 1,
-        textAlign: "center",
-        boxShadow: "0 0 0 1px rgba(5,150,105,0.15)",
-      }}
+      style={wrapper}
     >
-      PAID
-      {date && (
-        <div style={{ fontSize: 10, letterSpacing: 2, marginTop: 4, fontWeight: 700 }}>
-          {date}
-        </div>
-      )}
+      {inner}
     </div>
   );
 }

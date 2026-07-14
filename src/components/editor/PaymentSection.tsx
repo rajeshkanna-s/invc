@@ -4,9 +4,50 @@ import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import { SAVED_PAYMENT_KEY } from "@/utils/savedProfileKeys";
-import type { PaymentMethod } from "@/types/invoice";
+import type { PaymentMethod, SealStyle } from "@/types/invoice";
 
 type MethodDef = { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }>; needsRef: boolean; refLabel: string };
+
+const SEAL_PRESET_COLORS = ["#059669", "#dc2626", "#2563eb", "#7c3aed", "#0f172a", "#ea580c"];
+
+type SealPreviewProps = { color: string };
+const SEAL_STYLES: { id: SealStyle; label: string; preview: React.FC<SealPreviewProps> }[] = [
+  {
+    id: "classic",
+    label: "Classic",
+    preview: ({ color }) => (
+      <div style={{ border: `2px double ${color}`, color, fontWeight: 900, fontSize: 9, letterSpacing: 1, padding: "3px 5px", borderRadius: 2 }}>PAID</div>
+    ),
+  },
+  {
+    id: "rounded",
+    label: "Rounded",
+    preview: ({ color }) => (
+      <div style={{ border: `1.5px solid ${color}`, color, fontWeight: 900, fontSize: 9, letterSpacing: 1, padding: "3px 7px", borderRadius: 999 }}>PAID</div>
+    ),
+  },
+  {
+    id: "round",
+    label: "Round",
+    preview: ({ color }) => (
+      <div style={{ width: 30, height: 30, border: `2px solid ${color}`, color, fontWeight: 900, fontSize: 8, letterSpacing: 1, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>PAID</div>
+    ),
+  },
+  {
+    id: "badge",
+    label: "Badge",
+    preview: ({ color }) => (
+      <div style={{ width: 30, height: 30, border: `1.5px solid ${color}`, boxShadow: `inset 0 0 0 3px #fff, inset 0 0 0 4px ${color}`, color, fontWeight: 900, fontSize: 7, letterSpacing: 0.5, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>PAID</div>
+    ),
+  },
+  {
+    id: "ribbon",
+    label: "Ribbon",
+    preview: ({ color }) => (
+      <div style={{ background: color, color: "#fff", fontWeight: 900, fontSize: 9, letterSpacing: 1, padding: "3px 8px" }}>PAID</div>
+    ),
+  },
+];
 
 const DEFAULT_METHODS: MethodDef[] = [
   { id: "cash", label: "Cash", icon: Banknote, needsRef: false, refLabel: "" },
@@ -164,6 +205,8 @@ export function PaymentSection() {
                     x: pay.seal?.x ?? 520,
                     y: pay.seal?.y ?? 760,
                     rotation: pay.seal?.rotation ?? -18,
+                    style: pay.seal?.style ?? "classic",
+                    color: pay.seal?.color ?? "#059669",
                   },
                 },
               })
@@ -172,11 +215,122 @@ export function PaymentSection() {
           />
         </label>
         {pay.seal?.enabled && (
-          <p className="mt-2 text-xs text-slate-500">
-            Drag the seal on the preview to place it anywhere on the invoice.
-          </p>
+          <>
+            <div className="mt-3">
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">Seal style</span>
+              <div className="grid grid-cols-5 gap-2">
+                {SEAL_STYLES.map((s) => {
+                  const active = (pay.seal?.style ?? "classic") === s.id;
+                  const c = pay.seal?.color ?? "#059669";
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() =>
+                        dispatch({
+                          type: "PATCH_PAYMENT",
+                          patch: {
+                            seal: {
+                              enabled: true,
+                              x: pay.seal?.x ?? 520,
+                              y: pay.seal?.y ?? 760,
+                              rotation: pay.seal?.rotation ?? -18,
+                              color: c,
+                              style: s.id,
+                            },
+                          },
+                        })
+                      }
+                      title={s.label}
+                      className={`flex flex-col items-center gap-1 rounded-lg border p-2 transition ${
+                        active ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-slate-200 bg-white hover:border-emerald-300"
+                      }`}
+                    >
+                      <s.preview color={c} />
+                      <span className="text-[10px] font-medium text-slate-600">{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="text-xs font-medium text-slate-600">Color</span>
+              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1.5">
+                <input
+                  type="color"
+                  value={pay.seal?.color ?? "#059669"}
+                  onChange={(e) =>
+                    dispatch({
+                      type: "PATCH_PAYMENT",
+                      patch: {
+                        seal: {
+                          enabled: true,
+                          x: pay.seal?.x ?? 520,
+                          y: pay.seal?.y ?? 760,
+                          rotation: pay.seal?.rotation ?? -18,
+                          style: pay.seal?.style ?? "classic",
+                          color: e.target.value,
+                        },
+                      },
+                    })
+                  }
+                  className="h-7 w-9 cursor-pointer rounded"
+                />
+                <input
+                  value={pay.seal?.color ?? "#059669"}
+                  onChange={(e) =>
+                    dispatch({
+                      type: "PATCH_PAYMENT",
+                      patch: {
+                        seal: {
+                          enabled: true,
+                          x: pay.seal?.x ?? 520,
+                          y: pay.seal?.y ?? 760,
+                          rotation: pay.seal?.rotation ?? -18,
+                          style: pay.seal?.style ?? "classic",
+                          color: e.target.value,
+                        },
+                      },
+                    })
+                  }
+                  className="w-24 bg-transparent px-1 font-mono text-xs outline-none"
+                />
+              </div>
+              <div className="ml-auto flex flex-wrap gap-1">
+                {SEAL_PRESET_COLORS.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() =>
+                      dispatch({
+                        type: "PATCH_PAYMENT",
+                        patch: {
+                          seal: {
+                            enabled: true,
+                            x: pay.seal?.x ?? 520,
+                            y: pay.seal?.y ?? 760,
+                            rotation: pay.seal?.rotation ?? -18,
+                            style: pay.seal?.style ?? "classic",
+                            color: hex,
+                          },
+                        },
+                      })
+                    }
+                    className="h-5 w-5 rounded-full border border-slate-300"
+                    style={{ background: hex }}
+                    title={hex}
+                  />
+                ))}
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              Drag the seal on the preview to place it anywhere on the invoice.
+            </p>
+          </>
         )}
       </div>
+
+
 
       {selected && (
         <div className="mt-4 grid gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 sm:grid-cols-2">
