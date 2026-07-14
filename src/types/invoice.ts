@@ -50,6 +50,7 @@ export interface InvoiceMeta {
   backgroundColor: string;
   labelColor: string;
   fontColor: string;
+  fontScale?: FontScale;
   showDueDate?: boolean;
   taxColumns?: "both" | "tax1" | "tax2" | "none";
   tax1Label?: string;
