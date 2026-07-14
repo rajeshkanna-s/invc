@@ -95,7 +95,7 @@ export function SavedItemsPicker({ open, onClose, onAdd, currencySymbol }: Props
                     <div className="truncate text-sm font-medium text-slate-900">{s.description}</div>
                     <div className="truncate text-[11px] text-slate-500">
                       {currencySymbol}
-                      {s.unitPrice.toFixed(2)}
+                      {s.unitPrice.toFixed(2)} × {s.quantity}
                       {s.taxEnabled ? ` · Tax ${s.tax1Percent}%${s.tax2Percent ? ` + ${s.tax2Percent}%` : ""}` : " · No tax"}
                       {s.hsn ? ` · HSN ${s.hsn}` : ""}
                     </div>
