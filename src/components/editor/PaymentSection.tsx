@@ -330,6 +330,54 @@ export function PaymentSection() {
         )}
       </div>
 
+      <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+        <label className="flex items-center justify-between gap-2 text-sm text-slate-700">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <span className="inline-flex h-6 items-center rounded-md border border-indigo-500 bg-indigo-50 px-1.5 text-[10px] font-bold tracking-widest text-indigo-700">
+              ADV
+            </span>
+            Advance already paid by client
+          </span>
+          <input
+            type="checkbox"
+            checked={pay.advancePaid !== undefined}
+            onChange={(e) =>
+              dispatch({
+                type: "PATCH_PAYMENT",
+                patch: { advancePaid: e.target.checked ? (pay.advancePaid ?? 0) : undefined },
+              })
+            }
+            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          />
+        </label>
+        {pay.advancePaid !== undefined && (
+          <div className="mt-3">
+            <span className="mb-1.5 block text-xs font-medium text-slate-600">
+              Advance amount ({invoice.meta.currency})
+            </span>
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              value={pay.advancePaid}
+              onChange={(e) =>
+                dispatch({
+                  type: "PATCH_PAYMENT",
+                  patch: { advancePaid: Math.max(0, Number(e.target.value) || 0) },
+                })
+              }
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="0.00"
+            />
+            <p className="mt-1.5 text-xs text-slate-500">
+              This amount is subtracted from the grand total to show the balance due.
+            </p>
+          </div>
+        )}
+      </div>
+
+
+
 
 
       {selected && (

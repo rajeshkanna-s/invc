@@ -33,6 +33,23 @@ export function TotalsCard() {
           labelClass=""
           color={invoice.meta.primaryColor}
         />
+        {t.advancePaid > 0 && (
+          <>
+            <Row
+              label="Advance Paid"
+              value={`− ${formatCurrency(t.advancePaid, c)}`}
+              labelClass="text-indigo-600"
+              valueClass="text-indigo-600"
+            />
+            <div className="my-2 h-px bg-slate-100" />
+            <Row
+              label="Balance Due"
+              value={formatCurrency(t.amountDue, c)}
+              bold
+              color={invoice.meta.primaryColor}
+            />
+          </>
+        )}
       </div>
     </section>
   );
