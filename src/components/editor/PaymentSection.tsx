@@ -148,95 +148,175 @@ export function PaymentSection() {
         )}
       </div>
 
-      <p className="mb-2 text-xs text-slate-500">
-        Drag to reorder your preferred methods, then click one to mark this invoice as paid.
-      </p>
+      {isPaid && (
+        <>
+          <p className="mb-2 text-xs text-slate-500">
+            Drag to reorder your preferred methods, then click one to mark this invoice as paid.
+          </p>
 
-      <div className="flex flex-wrap gap-2">
-        {methods.map((m, idx) => {
-          const Icon = m.icon;
-          const active = pay.method === m.id;
-          const isDragging = dragIdx === idx;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              draggable
-              onDragStart={(e) => {
-                setDragIdx(idx);
-                e.dataTransfer.effectAllowed = "move";
-              }}
-              onDragOver={(e) => {
-                if (dragIdx === null || dragIdx === idx) return;
-                e.preventDefault();
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (dragIdx === null || dragIdx === idx) return;
-                setMethods((cur) => {
-                  const next = [...cur];
-                  const [moved] = next.splice(dragIdx, 1);
-                  next.splice(idx, 0, moved);
-                  return next;
-                });
-                setDragIdx(null);
-              }}
-              onDragEnd={() => setDragIdx(null)}
-              onClick={() => setMethod(m.id)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                active
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
-              } ${isDragging ? "opacity-40" : ""}`}
-            >
-              <GripVertical className="h-3.5 w-3.5 text-slate-400" />
-              <Icon className="h-4 w-4" />
-              {m.label}
-            </button>
-          );
-        })}
-      </div>
+          <div className="flex flex-wrap gap-2">
+            {methods.map((m, idx) => {
+              const Icon = m.icon;
+              const active = pay.method === m.id;
+              const isDragging = dragIdx === idx;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  draggable
+                  onDragStart={(e) => {
+                    setDragIdx(idx);
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                  onDragOver={(e) => {
+                    if (dragIdx === null || dragIdx === idx) return;
+                    e.preventDefault();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragIdx === null || dragIdx === idx) return;
+                    setMethods((cur) => {
+                      const next = [...cur];
+                      const [moved] = next.splice(dragIdx, 1);
+                      next.splice(idx, 0, moved);
+                      return next;
+                    });
+                    setDragIdx(null);
+                  }}
+                  onDragEnd={() => setDragIdx(null)}
+                  onClick={() => setMethod(m.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                    active
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                  } ${isDragging ? "opacity-40" : ""}`}
+                >
+                  <GripVertical className="h-3.5 w-3.5 text-slate-400" />
+                  <Icon className="h-4 w-4" />
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
 
-      <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-        <label className="flex items-center justify-between gap-2 text-sm text-slate-700">
-          <span className="inline-flex items-center gap-2 font-medium">
-            <span className="inline-flex h-6 items-center rounded-md border border-emerald-500 bg-emerald-50 px-1.5 text-[10px] font-bold tracking-widest text-emerald-700">
-              PAID
+      {isPaid && (
+        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+          <label className="flex items-center justify-between gap-2 text-sm text-slate-700">
+            <span className="inline-flex items-center gap-2 font-medium">
+              <span className="inline-flex h-6 items-center rounded-md border border-emerald-500 bg-emerald-50 px-1.5 text-[10px] font-bold tracking-widest text-emerald-700">
+                PAID
+              </span>
+              Show PAID seal on invoice
             </span>
-            Show PAID seal on invoice
-          </span>
-          <input
-            type="checkbox"
-            checked={pay.seal?.enabled ?? false}
-            onChange={(e) =>
-              dispatch({
-                type: "PATCH_PAYMENT",
-                patch: {
-                  seal: {
-                    enabled: e.target.checked,
-                    x: pay.seal?.x ?? 520,
-                    y: pay.seal?.y ?? 760,
-                    rotation: pay.seal?.rotation ?? -18,
-                    style: pay.seal?.style ?? "classic",
-                    color: pay.seal?.color ?? "#059669",
+            <input
+              type="checkbox"
+              checked={pay.seal?.enabled ?? false}
+              onChange={(e) =>
+                dispatch({
+                  type: "PATCH_PAYMENT",
+                  patch: {
+                    seal: {
+                      enabled: e.target.checked,
+                      x: pay.seal?.x ?? 520,
+                      y: pay.seal?.y ?? 760,
+                      rotation: pay.seal?.rotation ?? -18,
+                      style: pay.seal?.style ?? "classic",
+                      color: pay.seal?.color ?? "#059669",
+                    },
                   },
-                },
-              })
-            }
-            className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-          />
-        </label>
-        {pay.seal?.enabled && (
-          <>
-            <div className="mt-3">
-              <span className="mb-1.5 block text-xs font-medium text-slate-600">Seal style</span>
-              <div className="grid grid-cols-5 gap-2">
-                {SEAL_STYLES.map((s) => {
-                  const active = (pay.seal?.style ?? "classic") === s.id;
-                  const c = pay.seal?.color ?? "#059669";
-                  return (
+                })
+              }
+              className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            />
+          </label>
+          {pay.seal?.enabled && (
+            <>
+              <div className="mt-3">
+                <span className="mb-1.5 block text-xs font-medium text-slate-600">Seal style</span>
+                <div className="grid grid-cols-5 gap-2">
+                  {SEAL_STYLES.map((s) => {
+                    const active = (pay.seal?.style ?? "classic") === s.id;
+                    const c = pay.seal?.color ?? "#059669";
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() =>
+                          dispatch({
+                            type: "PATCH_PAYMENT",
+                            patch: {
+                              seal: {
+                                enabled: true,
+                                x: pay.seal?.x ?? 520,
+                                y: pay.seal?.y ?? 760,
+                                rotation: pay.seal?.rotation ?? -18,
+                                color: c,
+                                style: s.id,
+                              },
+                            },
+                          })
+                        }
+                        title={s.label}
+                        className={`flex flex-col items-center gap-1 rounded-lg border p-2 transition ${
+                          active ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-slate-200 bg-white hover:border-emerald-300"
+                        }`}
+                      >
+                        <s.preview color={c} />
+                        <span className="text-[10px] font-medium text-slate-600">{s.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="mt-3 flex items-center gap-3">
+                <span className="text-xs font-medium text-slate-600">Color</span>
+                <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1.5">
+                  <input
+                    type="color"
+                    value={pay.seal?.color ?? "#059669"}
+                    onChange={(e) =>
+                      dispatch({
+                        type: "PATCH_PAYMENT",
+                        patch: {
+                          seal: {
+                            enabled: true,
+                            x: pay.seal?.x ?? 520,
+                            y: pay.seal?.y ?? 760,
+                            rotation: pay.seal?.rotation ?? -18,
+                            style: pay.seal?.style ?? "classic",
+                            color: e.target.value,
+                          },
+                        },
+                      })
+                    }
+                    className="h-7 w-9 cursor-pointer rounded"
+                  />
+                  <input
+                    value={pay.seal?.color ?? "#059669"}
+                    onChange={(e) =>
+                      dispatch({
+                        type: "PATCH_PAYMENT",
+                        patch: {
+                          seal: {
+                            enabled: true,
+                            x: pay.seal?.x ?? 520,
+                            y: pay.seal?.y ?? 760,
+                            rotation: pay.seal?.rotation ?? -18,
+                            style: pay.seal?.style ?? "classic",
+                            color: e.target.value,
+                          },
+                        },
+                      })
+                    }
+                    className="w-24 bg-transparent px-1 font-mono text-xs outline-none"
+                  />
+                </div>
+                <div className="ml-auto flex flex-wrap gap-1">
+                  {SEAL_PRESET_COLORS.map((hex) => (
                     <button
-                      key={s.id}
+                      key={hex}
                       type="button"
                       onClick={() =>
                         dispatch({
@@ -247,100 +327,26 @@ export function PaymentSection() {
                               x: pay.seal?.x ?? 520,
                               y: pay.seal?.y ?? 760,
                               rotation: pay.seal?.rotation ?? -18,
-                              color: c,
-                              style: s.id,
+                              style: pay.seal?.style ?? "classic",
+                              color: hex,
                             },
                           },
                         })
                       }
-                      title={s.label}
-                      className={`flex flex-col items-center gap-1 rounded-lg border p-2 transition ${
-                        active ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-slate-200 bg-white hover:border-emerald-300"
-                      }`}
-                    >
-                      <s.preview color={c} />
-                      <span className="text-[10px] font-medium text-slate-600">{s.label}</span>
-                    </button>
-                  );
-                })}
+                      className="h-5 w-5 rounded-full border border-slate-300"
+                      style={{ background: hex }}
+                      title={hex}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="mt-3 flex items-center gap-3">
-              <span className="text-xs font-medium text-slate-600">Color</span>
-              <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1.5">
-                <input
-                  type="color"
-                  value={pay.seal?.color ?? "#059669"}
-                  onChange={(e) =>
-                    dispatch({
-                      type: "PATCH_PAYMENT",
-                      patch: {
-                        seal: {
-                          enabled: true,
-                          x: pay.seal?.x ?? 520,
-                          y: pay.seal?.y ?? 760,
-                          rotation: pay.seal?.rotation ?? -18,
-                          style: pay.seal?.style ?? "classic",
-                          color: e.target.value,
-                        },
-                      },
-                    })
-                  }
-                  className="h-7 w-9 cursor-pointer rounded"
-                />
-                <input
-                  value={pay.seal?.color ?? "#059669"}
-                  onChange={(e) =>
-                    dispatch({
-                      type: "PATCH_PAYMENT",
-                      patch: {
-                        seal: {
-                          enabled: true,
-                          x: pay.seal?.x ?? 520,
-                          y: pay.seal?.y ?? 760,
-                          rotation: pay.seal?.rotation ?? -18,
-                          style: pay.seal?.style ?? "classic",
-                          color: e.target.value,
-                        },
-                      },
-                    })
-                  }
-                  className="w-24 bg-transparent px-1 font-mono text-xs outline-none"
-                />
-              </div>
-              <div className="ml-auto flex flex-wrap gap-1">
-                {SEAL_PRESET_COLORS.map((hex) => (
-                  <button
-                    key={hex}
-                    type="button"
-                    onClick={() =>
-                      dispatch({
-                        type: "PATCH_PAYMENT",
-                        patch: {
-                          seal: {
-                            enabled: true,
-                            x: pay.seal?.x ?? 520,
-                            y: pay.seal?.y ?? 760,
-                            rotation: pay.seal?.rotation ?? -18,
-                            style: pay.seal?.style ?? "classic",
-                            color: hex,
-                          },
-                        },
-                      })
-                    }
-                    className="h-5 w-5 rounded-full border border-slate-300"
-                    style={{ background: hex }}
-                    title={hex}
-                  />
-                ))}
-              </div>
-            </div>
-            <p className="mt-2 text-xs text-slate-500">
-              Drag the seal on the preview to place it anywhere on the invoice.
-            </p>
-          </>
-        )}
-      </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Drag the seal on the preview to place it anywhere on the invoice.
+              </p>
+            </>
+          )}
+        </div>
+      )}
 
       <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
         <label className="flex items-center justify-between gap-2 text-sm text-slate-700">
@@ -407,7 +413,7 @@ export function PaymentSection() {
 
 
 
-      {selected && (
+      {selected && isPaid && (
         <div className="mt-4 grid gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 sm:grid-cols-2">
           <div>
             <span className="mb-1.5 block text-xs font-medium text-slate-600">Paid on</span>
