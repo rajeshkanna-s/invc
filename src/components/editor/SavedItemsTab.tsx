@@ -107,7 +107,8 @@ function ItemCard({
     return () => clearTimeout(t);
   }, [item.description, item.quantity, item.unitPrice, item.tax1Percent, item.tax2Percent, item.taxEnabled]);
 
-  const wrap = (patch: Partial<SavedItem>) => onPatch(patch);
+
+
 
   return (
     <div className="relative rounded-xl border border-slate-200 bg-slate-50/60 p-4">
