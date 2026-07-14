@@ -106,12 +106,32 @@ export function InvoiceDetailsSection() {
             <option key={f} value={f}>{f}</option>
           ))}
         </Select>
-        <Select label="Tax Columns" value={m.taxColumns ?? "both"} onChange={(v) => patch({ taxColumns: v as "both" | "tax1" | "tax2" })}>
-          <option value="both">Tax 1 &amp; Tax 2</option>
+        <Select label="Tax Columns" value={m.taxColumns ?? "both"} onChange={(v) => patch({ taxColumns: v as "both" | "tax1" | "tax2" | "none" })}>
+          <option value="both">Both taxes</option>
           <option value="tax1">Tax 1 only</option>
           <option value="tax2">Tax 2 only</option>
+          <option value="none">No Tax</option>
         </Select>
       </div>
+
+      {(m.taxColumns ?? "both") !== "none" && (
+        <div className="mt-4 grid grid-cols-2 gap-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+          {(m.taxColumns ?? "both") !== "tax2" && (
+            <Field
+              label="Tax 1 Label"
+              value={m.tax1Label ?? "SGST"}
+              onChange={(v) => patch({ tax1Label: v })}
+            />
+          )}
+          {(m.taxColumns ?? "both") !== "tax1" && (
+            <Field
+              label="Tax 2 Label"
+              value={m.tax2Label ?? "CGST"}
+              onChange={(v) => patch({ tax2Label: v })}
+            />
+          )}
+        </div>
+      )}
 
       <div className="mt-4 space-y-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
         <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Display Options</span>
