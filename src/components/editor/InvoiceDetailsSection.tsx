@@ -1,9 +1,13 @@
+import { useState } from "react";
+import { Check, Save } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card, Field, NumberField } from "./inputs";
 import { CURRENCIES } from "@/utils/currencyFormatter";
 import { DATE_FORMAT_OPTIONS } from "@/utils/dateFormat";
 import type { DateFormat, InvoiceStatus } from "@/types/invoice";
 import { FONTS } from "@/utils/fonts";
+import { lsSet } from "@/hooks/useLocalStorage";
+import { SAVED_META_KEY } from "@/utils/savedProfileKeys";
 
 const STATUSES: InvoiceStatus[] = ["draft", "sent", "paid", "overdue"];
 const FONT_LIST = ["Arial", "Helvetica", "Times New Roman", "Georgia", "Courier New", ...FONTS.map((f) => f.family)];
@@ -12,9 +16,39 @@ export function InvoiceDetailsSection() {
   const { invoice, dispatch } = useInvoice();
   const m = invoice.meta;
   const patch = (p: Partial<typeof m>) => dispatch({ type: "PATCH_META", patch: p });
+  const [saved, setSaved] = useState(false);
+
+  const onSaveDefaults = () => {
+    // Save preference fields only (skip invoice number, dates, status)
+    const {
+      currency, dateFormat, primaryColor, fontFamily, templateStyle,
+      backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
+      showFooter, footerText, discountPercent,
+    } = m;
+    lsSet(SAVED_META_KEY, {
+      currency, dateFormat, primaryColor, fontFamily, templateStyle,
+      backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
+      showFooter, footerText, discountPercent,
+    });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1500);
+  };
 
   return (
-    <Card title="Invoice Details">
+    <Card
+      title="Invoice Details"
+      right={
+        <button
+          type="button"
+          onClick={onSaveDefaults}
+          title="Save these settings as default for new invoices"
+          className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+        >
+          {saved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
+          {saved ? "Saved" : "Save as default"}
+        </button>
+      }
+    >
       <div className="grid grid-cols-2 gap-4">
         <Field label="Invoice Number" value={m.invoiceNumber} onChange={(v) => patch({ invoiceNumber: v })} />
         <Select label="Status" value={m.status} onChange={(v) => patch({ status: v as InvoiceStatus })}>
