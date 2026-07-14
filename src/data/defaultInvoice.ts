@@ -28,6 +28,11 @@ export function createDefaultInvoice(): Invoice {
       backgroundColor: "#ffffff",
       labelColor: "#0f172a",
       fontColor: "#0f172a",
+      showDueDate: true,
+      taxColumns: "both",
+      showFooter: true,
+      footerText: "Thank you for your business!",
+
     },
     items: [
       { id: newId(), description: "Website Development", quantity: 1, unitPrice: 25000, tax1Percent: 9, tax2Percent: 9, taxEnabled: true },
