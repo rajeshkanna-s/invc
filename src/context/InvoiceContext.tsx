@@ -1,9 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import type { Invoice, LineItem } from "@/types/invoice";
 import { createDefaultInvoice } from "@/data/defaultInvoice";
-import { newId } from "@/utils/idGenerator";
+import { newId, newInvoiceNumber } from "@/utils/idGenerator";
 import { lsGet } from "@/hooks/useLocalStorage";
 import { useAutosave } from "@/hooks/useAutosave";
+
 
 const DRAFT_KEY = "invoice-draft-v2";
 export const HISTORY_KEY = "invoices-history-v2";
