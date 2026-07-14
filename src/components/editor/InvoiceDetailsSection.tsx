@@ -9,10 +9,6 @@ import { FONTS } from "@/utils/fonts";
 import { lsSet } from "@/hooks/useLocalStorage";
 import { SAVED_META_KEY } from "@/utils/savedProfileKeys";
 import { newInvoiceNumber } from "@/utils/idGenerator";
-import type { DateFormat, InvoiceStatus } from "@/types/invoice";
-import { FONTS } from "@/utils/fonts";
-import { lsSet } from "@/hooks/useLocalStorage";
-import { SAVED_META_KEY } from "@/utils/savedProfileKeys";
 
 const STATUSES: InvoiceStatus[] = ["draft", "sent", "paid", "overdue"];
 const FONT_LIST = ["Arial", "Helvetica", "Times New Roman", "Georgia", "Courier New", ...FONTS.map((f) => f.family)];
