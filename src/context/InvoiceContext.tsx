@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
-import type { Invoice, LineItem } from "@/types/invoice";
+import type { CustomColumn, Invoice, LineItem } from "@/types/invoice";
 import { createDefaultInvoice } from "@/data/defaultInvoice";
 import { newId, newInvoiceNumber } from "@/utils/idGenerator";
 import { lsGet } from "@/hooks/useLocalStorage";
