@@ -70,6 +70,7 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
         {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
         {body}
         {showFooter && <Footer color={meta.fontColor} text={footerText} pageCount={pageCount} />}
+        {invoice.payment?.seal?.enabled && <PaidSeal date={invoice.payment.paidDate} />}
       </div>
 
       {/* Page break guides — visual only, not part of the exported PDF */}
