@@ -39,10 +39,11 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
     <div ref={ref} id="invoice-print-root" style={style}>
       {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
       {body}
-      <Footer color={meta.fontColor} />
+      {(meta.showFooter ?? true) && <Footer color={meta.fontColor} text={meta.footerText ?? "Thank you for your business!"} />}
     </div>
   );
 });
+
 
 /* ---------------- Shared bits ---------------- */
 
@@ -68,7 +69,7 @@ function DraftWatermark({ color }: { color: string }) {
   );
 }
 
-function Footer({ color }: { color: string }) {
+function Footer({ color, text }: { color: string; text: string }) {
   return (
     <div
       style={{
@@ -85,11 +86,12 @@ function Footer({ color }: { color: string }) {
         paddingTop: 12,
       }}
     >
-      <span>Thank you for your business!</span>
+      <span>{text}</span>
       <span>Page 1 of 1</span>
     </div>
   );
 }
+
 
 function useCommon(invoice: Invoice) {
   const totals = computeTotals(invoice);
