@@ -19,6 +19,7 @@ type Action =
   | { type: "UPDATE_ITEM"; id: string; patch: Partial<LineItem> }
   | { type: "REMOVE_ITEM"; id: string }
   | { type: "DUPLICATE_ITEM"; id: string }
+  | { type: "MOVE_ITEM"; from: number; to: number }
   | { type: "APPLY_TAX_ALL"; tax1: number; tax2: number; enabled: boolean }
   | { type: "SET_TEMPLATE"; templateId: string; primaryColor: string }
   | { type: "RESET" };
