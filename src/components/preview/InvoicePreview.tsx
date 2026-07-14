@@ -437,15 +437,15 @@ function Standard({ invoice }: { invoice: Invoice }) {
           <div style={{ fontSize: 15, fontWeight: 700, marginTop: 6, color: label }}>{client.name}</div>
           <div style={{ fontSize: 12, color: muted, whiteSpace: "pre-line", marginTop: 4 }}>{client.address}</div>
         </div>
-        <div style={{ textAlign: "right", fontSize: 12 }}>
-          <div style={{ marginBottom: 4 }}>
-            <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Issue Date</span>
-            <b style={{ color: font }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
+        <div style={{ textAlign: "right", fontSize: 12, minWidth: 220 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 24, marginBottom: 4 }}>
+            <span style={{ color: withAlpha(label, 0.6), whiteSpace: "nowrap" }}>Issue Date</span>
+            <b style={{ color: font, whiteSpace: "nowrap" }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
           </div>
           {meta.dueDate && (meta.showDueDate ?? true) && (
-            <div>
-              <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Due Date</span>
-              <b style={{ color: font }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 24 }}>
+              <span style={{ color: withAlpha(label, 0.6), whiteSpace: "nowrap" }}>Due Date</span>
+              <b style={{ color: font, whiteSpace: "nowrap" }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
             </div>
           )}
         </div>
@@ -567,9 +567,9 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
 
 function MetaRow({ k, v, muted, font }: { k: string; v: string; muted: string; font: string }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0" }}>
-      <span style={{ color: muted }}>{k}</span>
-      <span style={{ color: font, fontWeight: 600 }}>{v}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 24, fontSize: 11, padding: "3px 0" }}>
+      <span style={{ color: muted, whiteSpace: "nowrap" }}>{k}</span>
+      <span style={{ color: font, fontWeight: 600, whiteSpace: "nowrap" }}>{v}</span>
     </div>
   );
 }
@@ -605,7 +605,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
           <div style={{ fontWeight: 700, color: label, marginTop: 4 }}>{client.name}</div>
           <div style={{ color: muted, whiteSpace: "pre-line" }}>{client.address}</div>
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div style={{ minWidth: 240 }}>
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
           {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
         </div>
@@ -657,8 +657,8 @@ function Compact({ invoice }: { invoice: Invoice }) {
           <div style={{ fontSize: 13, fontWeight: 700, color: label }}>{business.name}</div>
           <div style={{ fontSize: 11, color: muted, whiteSpace: "pre-line", marginTop: 2 }}>{business.address}</div>
         </div>
-        <div style={{ textAlign: "right", fontSize: 12 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, color: label }}>INVOICE</div>
+        <div style={{ fontSize: 12, minWidth: 240 }}>
+          <div style={{ fontSize: 26, fontWeight: 800, color: label, textAlign: "right", marginBottom: 6 }}>INVOICE</div>
           <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
           {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
