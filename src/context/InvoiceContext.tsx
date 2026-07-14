@@ -19,6 +19,7 @@ type Action =
   | { type: "UPDATE_ITEM"; id: string; patch: Partial<LineItem> }
   | { type: "REMOVE_ITEM"; id: string }
   | { type: "DUPLICATE_ITEM"; id: string }
+  | { type: "MOVE_ITEM"; from: number; to: number }
   | { type: "APPLY_TAX_ALL"; tax1: number; tax2: number; enabled: boolean }
   | { type: "SET_TEMPLATE"; templateId: string; primaryColor: string }
   | { type: "RESET" };
@@ -61,6 +62,14 @@ function reducer(state: Invoice, action: Action): Invoice {
       const copy = { ...state.items[idx], id: newId() };
       const items = [...state.items];
       items.splice(idx + 1, 0, copy);
+      return touch({ ...state, items });
+    }
+    case "MOVE_ITEM": {
+      const { from, to } = action;
+      if (from === to || from < 0 || to < 0 || from >= state.items.length || to >= state.items.length) return state;
+      const items = [...state.items];
+      const [moved] = items.splice(from, 1);
+      items.splice(to, 0, moved);
       return touch({ ...state, items });
     }
     case "APPLY_TAX_ALL":

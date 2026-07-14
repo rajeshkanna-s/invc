@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookmarkPlus, Copy, Package, Plus, Trash2, Zap } from "lucide-react";
+import { BookmarkPlus, Copy, GripVertical, Package, Plus, Trash2, Zap } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
 import { computeLine } from "@/utils/calculations";
@@ -22,6 +22,8 @@ export function ItemsSection() {
   const sym = currencyByCode(invoice.meta.currency).symbol;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [justSavedId, setJustSavedId] = useState<string | null>(null);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
 
   const addFromSaved = (patches: Partial<LineItem>[]) => {
     patches.forEach((p) => dispatch({ type: "ADD_ITEM", item: p }));
@@ -72,12 +74,46 @@ export function ItemsSection() {
         {invoice.items.map((it, idx) => {
           const total = computeLine(it, invoice.taxInclusive).gross;
           
+          const isDragging = dragIdx === idx;
+          const isOver = overIdx === idx && dragIdx !== null && dragIdx !== idx;
           return (
-            <div key={it.id} className="relative rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div
+              key={it.id}
+              onDragOver={(e) => {
+                if (dragIdx === null) return;
+                e.preventDefault();
+                if (overIdx !== idx) setOverIdx(idx);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragIdx !== null && dragIdx !== idx) {
+                  dispatch({ type: "MOVE_ITEM", from: dragIdx, to: idx });
+                }
+                setDragIdx(null);
+                setOverIdx(null);
+              }}
+              onDragEnd={() => { setDragIdx(null); setOverIdx(null); }}
+              className={`relative rounded-xl border bg-slate-50/60 p-4 transition ${isDragging ? "opacity-40 border-indigo-400" : isOver ? "border-indigo-500 ring-2 ring-indigo-200" : "border-slate-200"}`}
+            >
               <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Item {idx + 1}
-                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    title="Drag to reorder"
+                    draggable
+                    onDragStart={(e) => {
+                      setDragIdx(idx);
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", String(idx));
+                    }}
+                    className="cursor-grab touch-none rounded-md p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 active:cursor-grabbing"
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </button>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Item {idx + 1}
+                  </span>
+                </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
