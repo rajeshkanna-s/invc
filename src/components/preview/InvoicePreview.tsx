@@ -454,6 +454,9 @@ function Standard({ invoice }: { invoice: Invoice }) {
         </div>
       </div>
 
+      {invoice.customColumns?.length ? (
+        <CustomTable invoice={invoice} variant="standard" />
+      ) : (
       <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 24, fontSize: 12, color: font }}>
         <thead>
           <tr style={{ background: withAlpha(accent, 0.08), color: label }}>
@@ -481,6 +484,7 @@ function Standard({ invoice }: { invoice: Invoice }) {
           })}
         </tbody>
       </table>
+      )}
 
 
       <TotalsBlock invoice={invoice} />
