@@ -22,6 +22,8 @@ export function ItemsSection() {
   const sym = currencyByCode(invoice.meta.currency).symbol;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [justSavedId, setJustSavedId] = useState<string | null>(null);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
 
   const addFromSaved = (patches: Partial<LineItem>[]) => {
     patches.forEach((p) => dispatch({ type: "ADD_ITEM", item: p }));
