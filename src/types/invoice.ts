@@ -49,11 +49,20 @@ export interface InvoiceMeta {
 
 export type PaymentMethod = "cash" | "upi" | "neft" | "imps" | "cheque" | "card" | "other";
 
+export type SealStyle = "classic" | "round" | "rounded" | "ribbon" | "badge";
+
 export interface PaymentDetails {
   method?: PaymentMethod;
   reference?: string;
   paidDate?: string;
-  seal?: { enabled: boolean; x: number; y: number; rotation?: number };
+  seal?: {
+    enabled: boolean;
+    x: number;
+    y: number;
+    rotation?: number;
+    style?: SealStyle;
+    color?: string;
+  };
 }
 
 export interface Invoice {
