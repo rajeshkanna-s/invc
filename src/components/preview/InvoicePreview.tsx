@@ -1,13 +1,33 @@
-import { forwardRef, type CSSProperties, type ReactNode } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { computeLine, computeTotals } from "@/utils/calculations";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { formatDate } from "@/utils/dateFormat";
 import type { Invoice } from "@/types/invoice";
 
+// A4 aspect at 794px wide preview -> 1123px tall page
+const A4_PX_HEIGHT = 1123;
+
 export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview(_, ref) {
   const { invoice } = useInvoice();
   const { meta } = invoice;
+  const innerRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => innerRef.current as HTMLDivElement);
+
+  const [pageCount, setPageCount] = useState(1);
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    const measure = () => {
+      const h = el.scrollHeight;
+      setPageCount(Math.max(1, Math.ceil(h / A4_PX_HEIGHT)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [invoice]);
+
   const style: CSSProperties = {
     width: 794,
     minHeight: 1123,
@@ -35,14 +55,56 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
     }
   })();
 
+  const footerText = meta.footerText ?? "Thank you for your business!";
+  const showFooter = meta.showFooter ?? true;
+
   return (
-    <div ref={ref} id="invoice-print-root" style={style}>
-      {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
-      {body}
-      {(meta.showFooter ?? true) && <Footer color={meta.fontColor} text={meta.footerText ?? "Thank you for your business!"} />}
+    <div style={{ position: "relative", width: 794, margin: "0 auto" }}>
+      <div
+        ref={innerRef}
+        id="invoice-print-root"
+        style={style}
+        data-pdf-footer-text={footerText}
+        data-pdf-show-footer={String(showFooter)}
+      >
+        {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
+        {body}
+        {showFooter && <Footer color={meta.fontColor} text={footerText} pageCount={pageCount} />}
+      </div>
+
+      {/* Page break guides — visual only, not part of the exported PDF */}
+      {pageCount > 1 && (
+        <div className="print:hidden" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          {Array.from({ length: pageCount - 1 }).map((_, i) => {
+            const top = (i + 1) * A4_PX_HEIGHT;
+            return (
+              <div key={i} style={{ position: "absolute", left: 0, right: 0, top }}>
+                <div style={{ borderTop: "2px dashed #94a3b8" }} />
+                <div
+                  style={{
+                    position: "absolute",
+                    right: 8,
+                    top: 4,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: "#475569",
+                    background: "#f1f5f9",
+                    padding: "2px 8px",
+                    borderRadius: 999,
+                    boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+                  }}
+                >
+                  Page {i + 2}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 });
+
 
 
 /* ---------------- Shared bits ---------------- */
@@ -69,9 +131,10 @@ function DraftWatermark({ color }: { color: string }) {
   );
 }
 
-function Footer({ color, text }: { color: string; text: string }) {
+function Footer({ color, text, pageCount }: { color: string; text: string; pageCount: number }) {
   return (
     <div
+      data-pdf-footer
       style={{
         position: "absolute",
         left: 56,
@@ -87,10 +150,11 @@ function Footer({ color, text }: { color: string; text: string }) {
       }}
     >
       <span>{text}</span>
-      <span>Page 1 of 1</span>
+      <span>Page {pageCount} of {pageCount}</span>
     </div>
   );
 }
+
 
 
 function useCommon(invoice: Invoice) {
@@ -116,7 +180,7 @@ function withAlpha(hex: string, a: number) {
 function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "right" | "left" }) {
   const { totals, c, label, font, accent, muted } = useCommon(invoice);
   return (
-    <div style={{ display: "flex", justifyContent: align === "right" ? "flex-end" : "flex-start", marginTop: 24 }}>
+    <div data-pdf-block="totals" style={{ display: "flex", justifyContent: align === "right" ? "flex-end" : "flex-start", marginTop: 24 }}>
       <div style={{ width: 300, fontSize: 13 }}>
         <Row l="Subtotal:" v={formatCurrency(totals.subtotal, c)} lc={muted} vc={font} />
         <Row l="Total Tax:" v={formatCurrency(totals.tax, c)} lc={muted} vc={font} />
@@ -152,7 +216,7 @@ function Row({ l, v, lc, vc }: { l: string; v: string; lc: string; vc: string })
 function NotesBlock({ notes, labelColor, fontColor }: { notes: string; labelColor: string; fontColor: string }) {
   if (!notes) return null;
   return (
-    <div style={{ marginTop: 40 }}>
+    <div data-pdf-block="notes" style={{ marginTop: 40 }}>
       <div style={{ fontSize: 10, color: withAlpha(labelColor, 0.6), letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>
         Notes:
       </div>
@@ -233,7 +297,7 @@ function Standard({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
+              <tr data-pdf-row key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
                 <Td style={{ textAlign: "left" }}>{it.description || "—"}</Td>
                 <Td style={{ color: accent, fontWeight: 600 }}>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
@@ -305,7 +369,7 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id}>
+              <tr data-pdf-row key={it.id}>
                 <td style={{ ...cell, textAlign: "left" }}>{it.description || "—"}</td>
                 <td style={{ ...cell, textAlign: "center" }}>{it.quantity}</td>
                 <td style={{ ...cell, textAlign: "center" }}>{formatCurrency(it.unitPrice, c)}</td>
@@ -389,7 +453,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
+              <tr data-pdf-row key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
                 <Td style={{ textAlign: "left", color: accent, fontWeight: 600 }}>{it.description || "—"}</Td>
                 <Td>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
@@ -448,7 +512,7 @@ function Compact({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.08)}` }}>
+              <tr data-pdf-row key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.08)}` }}>
                 <Td style={{ textAlign: "left", color: accent, fontWeight: 600 }}>{it.description || "—"}</Td>
                 <Td>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
