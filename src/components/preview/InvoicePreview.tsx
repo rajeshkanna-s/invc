@@ -657,8 +657,8 @@ function Compact({ invoice }: { invoice: Invoice }) {
           <div style={{ fontSize: 13, fontWeight: 700, color: label }}>{business.name}</div>
           <div style={{ fontSize: 11, color: muted, whiteSpace: "pre-line", marginTop: 2 }}>{business.address}</div>
         </div>
-        <div style={{ textAlign: "right", fontSize: 12 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, color: label }}>INVOICE</div>
+        <div style={{ fontSize: 12, minWidth: 240 }}>
+          <div style={{ fontSize: 26, fontWeight: 800, color: label, textAlign: "right", marginBottom: 6 }}>INVOICE</div>
           <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
           {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
