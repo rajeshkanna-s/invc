@@ -33,6 +33,7 @@ export interface CustomColumn {
 }
 
 export type TemplateStyle = "standard" | "spreadsheet" | "continental" | "compact";
+export type FontScale = "small" | "medium" | "big" | "moreBig";
 
 export interface InvoiceMeta {
   invoiceNumber: string;
