@@ -1,0 +1,16 @@
+# Netlify config for this TanStack Start app.
+#
+# TanStack Start is a full-stack SSR framework — it needs a server runtime,
+# not just static files. On Netlify we build with the Nitro "netlify" preset,
+# which emits a Netlify Function for SSR plus static assets in `dist/`.
+#
+# The `NITRO_PRESET=netlify` env var switches vite.config.ts from the default
+# Cloudflare preset (which outputs `dist/client` + `dist/server`, causing the
+# "missing dist/client" style deploy error on Netlify) to the Netlify preset.
+
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+[build.environment]
+  NITRO_PRESET = "netlify"

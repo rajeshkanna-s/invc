@@ -6,10 +6,18 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// When deploying to Netlify, set env `NITRO_PRESET=netlify` in the Netlify UI
+// (Site settings → Environment variables). That switches the Nitro build to
+// Netlify Functions output (`.netlify/`) with static assets in `dist/`.
+// Locally / on Lovable / on Cloudflare, the default `cloudflare-module`
+// preset is used and outputs to `dist/client` + `dist/server`.
+const nitroPreset = process.env.NITRO_PRESET;
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  ...(nitroPreset ? { nitro: { preset: nitroPreset } } : {}),
 });
