@@ -20,6 +20,18 @@ const GST_PRESETS: { label: string; t1: number; t2: number; enabled: boolean }[]
 export function ItemsSection() {
   const { invoice, dispatch } = useInvoice();
   const sym = currencyByCode(invoice.meta.currency).symbol;
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [justSavedId, setJustSavedId] = useState<string | null>(null);
+
+  const addFromSaved = (patches: Partial<LineItem>[]) => {
+    patches.forEach((p) => dispatch({ type: "ADD_ITEM", item: p }));
+  };
+
+  const saveToLibrary = (it: LineItem) => {
+    addSavedItemFromLine(it);
+    setJustSavedId(it.id);
+    setTimeout(() => setJustSavedId((cur) => (cur === it.id ? null : cur)), 1500);
+  };
 
   return (
     <Card title="Items / Services">
