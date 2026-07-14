@@ -286,7 +286,7 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
             <td style={cell}>
               <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
               <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
-              {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+              {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
             </td>
           </tr>
         </tbody>
@@ -372,7 +372,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
         </div>
         <div style={{ textAlign: "right" }}>
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
-          {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+          {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
         </div>
       </div>
 
@@ -425,7 +425,7 @@ function Compact({ invoice }: { invoice: Invoice }) {
           <div style={{ fontSize: 26, fontWeight: 800, color: label }}>INVOICE</div>
           <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
-          {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+          {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
         </div>
       </div>
 
