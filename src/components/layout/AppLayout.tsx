@@ -1,15 +1,16 @@
 import { useRef, useState } from "react";
-import { Download, FileText, History, Printer, Save, Upload } from "lucide-react";
+import { Download, FileText, History, Package, Printer, Save, Upload } from "lucide-react";
 import { HISTORY_KEY, InvoiceProvider, useInvoice } from "@/context/InvoiceContext";
 import { EditorTab } from "@/components/editor/EditorTab";
 import { BulkUploadTab } from "@/components/editor/BulkUploadTab";
 import { HistoryTab, useHistoryCount } from "@/components/editor/HistoryTab";
+import { SavedItemsTab, useSavedItemsCount } from "@/components/editor/SavedItemsTab";
 import { InvoicePreview } from "@/components/preview/InvoicePreview";
 import { useExportPdf } from "@/hooks/useExportPdf";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import type { Invoice } from "@/types/invoice";
 
-type Tab = "editor" | "bulk" | "history";
+type Tab = "editor" | "bulk" | "history" | "items";
 
 export function AppLayout() {
   return (
