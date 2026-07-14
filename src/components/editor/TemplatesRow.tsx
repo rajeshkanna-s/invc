@@ -1,5 +1,6 @@
-import { Check, Palette, Layout } from "lucide-react";
+import { Check, Palette, Layout, Type } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
+import type { FontScale } from "@/types/invoice";
 import { TEMPLATES } from "@/utils/templates";
 import type { TemplateStyle } from "@/types/invoice";
 
