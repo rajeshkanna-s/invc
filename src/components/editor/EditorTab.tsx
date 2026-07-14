@@ -5,6 +5,7 @@ import { InvoiceDetailsSection } from "./InvoiceDetailsSection";
 import { ItemsSection } from "./ItemsSection";
 import { TotalsCard } from "./TotalsCard";
 import { NotesSection } from "./NotesSection";
+import { PaymentSection } from "./PaymentSection";
 
 export function EditorTab() {
   return (
@@ -15,6 +16,7 @@ export function EditorTab() {
       <InvoiceDetailsSection />
       <ItemsSection />
       <TotalsCard />
+      <PaymentSection />
       <NotesSection />
     </div>
   );

@@ -227,6 +227,42 @@ function NotesBlock({ notes, labelColor, fontColor }: { notes: string; labelColo
   );
 }
 
+const METHOD_LABELS: Record<string, string> = {
+  cash: "Cash", upi: "UPI", neft: "NEFT", imps: "IMPS", cheque: "Cheque", card: "Card", other: "Other",
+};
+
+function PaymentBlock({ invoice, labelColor, fontColor }: { invoice: Invoice; labelColor: string; fontColor: string }) {
+  const p = invoice.payment;
+  const isPaid = invoice.meta.status === "paid";
+  if (!isPaid && !p?.method) return null;
+  const method = p?.method ? METHOD_LABELS[p.method] ?? p.method : null;
+  return (
+    <div data-pdf-block="payment" style={{ marginTop: 24, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      <span style={{ display: "inline-block", padding: "4px 10px", borderRadius: 999, background: "#059669", color: "#fff", fontSize: 11, fontWeight: 700, letterSpacing: 1 }}>
+        PAID
+      </span>
+      {method && (
+        <span style={{ fontSize: 11, color: withAlpha(fontColor, 0.8) }}>
+          <span style={{ color: withAlpha(labelColor, 0.6), textTransform: "uppercase", letterSpacing: 1, marginRight: 6 }}>via</span>
+          <span style={{ fontWeight: 600 }}>{method}</span>
+        </span>
+      )}
+      {p?.reference && (
+        <span style={{ fontSize: 11, color: withAlpha(fontColor, 0.8) }}>
+          <span style={{ color: withAlpha(labelColor, 0.6), textTransform: "uppercase", letterSpacing: 1, marginRight: 6 }}>Ref</span>
+          <span style={{ fontWeight: 600 }}>{p.reference}</span>
+        </span>
+      )}
+      {p?.paidDate && (
+        <span style={{ fontSize: 11, color: withAlpha(fontColor, 0.8) }}>
+          <span style={{ color: withAlpha(labelColor, 0.6), textTransform: "uppercase", letterSpacing: 1, marginRight: 6 }}>on</span>
+          <span style={{ fontWeight: 600 }}>{p.paidDate}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
 function Th({ children, style }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <th style={{ padding: "10px 12px", fontSize: 10, letterSpacing: 1, textAlign: "center", fontWeight: 600, ...style }}>
@@ -312,6 +348,7 @@ function Standard({ invoice }: { invoice: Invoice }) {
 
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );
@@ -389,6 +426,7 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
       </table>
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );
@@ -465,6 +503,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
       </table>
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );
@@ -524,6 +563,7 @@ function Compact({ invoice }: { invoice: Invoice }) {
       </table>
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );

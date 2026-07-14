@@ -47,6 +47,14 @@ export interface InvoiceMeta {
 }
 
 
+export type PaymentMethod = "cash" | "upi" | "neft" | "imps" | "cheque" | "card" | "other";
+
+export interface PaymentDetails {
+  method?: PaymentMethod;
+  reference?: string;
+  paidDate?: string;
+}
+
 export interface Invoice {
   id: string;
   templateId: string;
@@ -56,6 +64,7 @@ export interface Invoice {
   items: LineItem[];
   notes: string;
   taxInclusive: boolean;
+  payment?: PaymentDetails;
   createdAt: string;
   updatedAt: string;
 }

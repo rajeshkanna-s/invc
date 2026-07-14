@@ -1,0 +1,139 @@
+import { useState } from "react";
+import { Banknote, CheckCircle2, CreditCard, GripVertical, Landmark, Receipt, Smartphone, Wallet } from "lucide-react";
+import { useInvoice } from "@/context/InvoiceContext";
+import { Card } from "./inputs";
+import type { PaymentMethod } from "@/types/invoice";
+
+type MethodDef = { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }>; needsRef: boolean; refLabel: string };
+
+const DEFAULT_METHODS: MethodDef[] = [
+  { id: "cash", label: "Cash", icon: Banknote, needsRef: false, refLabel: "" },
+  { id: "upi", label: "UPI", icon: Smartphone, needsRef: true, refLabel: "UPI Ref / Txn ID" },
+  { id: "neft", label: "NEFT", icon: Landmark, needsRef: true, refLabel: "Bank Ref Number" },
+  { id: "imps", label: "IMPS", icon: Landmark, needsRef: true, refLabel: "Bank Ref Number" },
+  { id: "cheque", label: "Cheque", icon: Receipt, needsRef: true, refLabel: "Cheque Number" },
+  { id: "card", label: "Card", icon: CreditCard, needsRef: true, refLabel: "Auth / Last 4" },
+  { id: "other", label: "Other", icon: Wallet, needsRef: true, refLabel: "Reference" },
+];
+
+export function PaymentSection() {
+  const { invoice, dispatch } = useInvoice();
+  const pay = invoice.payment ?? {};
+  const [methods, setMethods] = useState<MethodDef[]>(DEFAULT_METHODS);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+
+  const selected = methods.find((m) => m.id === pay.method);
+  const isPaid = invoice.meta.status === "paid";
+
+  const setMethod = (id: PaymentMethod) => {
+    dispatch({ type: "PATCH_PAYMENT", patch: { method: id } });
+    if (!isPaid) dispatch({ type: "PATCH_META", patch: { status: "paid" } });
+    if (!pay.paidDate) {
+      const t = new Date();
+      const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+      dispatch({ type: "PATCH_PAYMENT", patch: { paidDate: iso } });
+    }
+  };
+
+  const clearPayment = () => {
+    dispatch({ type: "PATCH_PAYMENT", patch: { method: undefined, reference: undefined, paidDate: undefined } });
+  };
+
+  return (
+    <Card title="Payment">
+      <div className="mb-3 flex items-center justify-between">
+        <div className="inline-flex items-center gap-2 text-sm text-slate-700">
+          <CheckCircle2 className={`h-4 w-4 ${isPaid ? "text-emerald-600" : "text-slate-400"}`} />
+          <span className={isPaid ? "font-semibold text-emerald-700" : ""}>
+            {isPaid ? "Marked as PAID" : "Not paid yet"}
+          </span>
+        </div>
+        {pay.method && (
+          <button
+            type="button"
+            onClick={clearPayment}
+            className="text-xs font-medium text-slate-500 hover:text-rose-600"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
+      <p className="mb-2 text-xs text-slate-500">
+        Drag to reorder your preferred methods, then click one to mark this invoice as paid.
+      </p>
+
+      <div className="flex flex-wrap gap-2">
+        {methods.map((m, idx) => {
+          const Icon = m.icon;
+          const active = pay.method === m.id;
+          const isDragging = dragIdx === idx;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              draggable
+              onDragStart={(e) => {
+                setDragIdx(idx);
+                e.dataTransfer.effectAllowed = "move";
+              }}
+              onDragOver={(e) => {
+                if (dragIdx === null || dragIdx === idx) return;
+                e.preventDefault();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragIdx === null || dragIdx === idx) return;
+                setMethods((cur) => {
+                  const next = [...cur];
+                  const [moved] = next.splice(dragIdx, 1);
+                  next.splice(idx, 0, moved);
+                  return next;
+                });
+                setDragIdx(null);
+              }}
+              onDragEnd={() => setDragIdx(null)}
+              onClick={() => setMethod(m.id)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                active
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+              } ${isDragging ? "opacity-40" : ""}`}
+            >
+              <GripVertical className="h-3.5 w-3.5 text-slate-400" />
+              <Icon className="h-4 w-4" />
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {selected && (
+        <div className="mt-4 grid gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 sm:grid-cols-2">
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-slate-600">Paid on</span>
+            <input
+              type="date"
+              value={pay.paidDate ?? ""}
+              onChange={(e) => dispatch({ type: "PATCH_PAYMENT", patch: { paidDate: e.target.value } })}
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+          {selected.needsRef && (
+            <div>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">
+                {selected.refLabel} <span className="text-slate-400">(optional)</span>
+              </span>
+              <input
+                value={pay.reference ?? ""}
+                placeholder={selected.refLabel}
+                onChange={(e) => dispatch({ type: "PATCH_PAYMENT", patch: { reference: e.target.value } })}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
