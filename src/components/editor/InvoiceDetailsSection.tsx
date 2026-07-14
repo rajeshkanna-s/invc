@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Save } from "lucide-react";
+import { Check, RefreshCw, Save } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card, Field, NumberField } from "./inputs";
 import { CURRENCIES } from "@/utils/currencyFormatter";
@@ -8,6 +8,7 @@ import type { DateFormat, InvoiceStatus } from "@/types/invoice";
 import { FONTS } from "@/utils/fonts";
 import { lsSet } from "@/hooks/useLocalStorage";
 import { SAVED_META_KEY } from "@/utils/savedProfileKeys";
+import { newInvoiceNumber } from "@/utils/idGenerator";
 
 const STATUSES: InvoiceStatus[] = ["draft", "sent", "paid", "overdue"];
 const FONT_LIST = ["Arial", "Helvetica", "Times New Roman", "Georgia", "Courier New", ...FONTS.map((f) => f.family)];
@@ -23,13 +24,13 @@ export function InvoiceDetailsSection() {
     const {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label,
+      tax1Label, tax2Label, invoiceNumberPrefix,
       showFooter, footerText, discountPercent,
     } = m;
     lsSet(SAVED_META_KEY, {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label,
+      tax1Label, tax2Label, invoiceNumberPrefix,
       showFooter, footerText, discountPercent,
     });
     setSaved(true);
@@ -52,7 +53,31 @@ export function InvoiceDetailsSection() {
       }
     >
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Invoice Number" value={m.invoiceNumber} onChange={(v) => patch({ invoiceNumber: v })} />
+        <div>
+          <span className="mb-1.5 block text-xs font-medium text-slate-600">Invoice Number</span>
+          <div className="flex gap-1.5">
+            <input
+              value={m.invoiceNumberPrefix ?? "INV"}
+              onChange={(e) => patch({ invoiceNumberPrefix: e.target.value })}
+              placeholder="INV"
+              title="Prefix"
+              className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-mono text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            />
+            <input
+              value={m.invoiceNumber}
+              onChange={(e) => patch({ invoiceNumber: e.target.value })}
+              className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            />
+            <button
+              type="button"
+              onClick={() => patch({ invoiceNumber: newInvoiceNumber(m.invoiceNumberPrefix ?? "INV") })}
+              title="Generate new unique number"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
         <Select label="Status" value={m.status} onChange={(v) => patch({ status: v as InvoiceStatus })}>
           {STATUSES.map((s) => (
             <option key={s} value={s} className="capitalize">
