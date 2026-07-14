@@ -209,7 +209,7 @@ function Standard({ invoice }: { invoice: Invoice }) {
             <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Issue Date</span>
             <b style={{ color: font }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
           </div>
-          {meta.dueDate && (
+          {meta.dueDate && (meta.showDueDate ?? true) && (
             <div>
               <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Due Date</span>
               <b style={{ color: font }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
@@ -224,8 +224,8 @@ function Standard({ invoice }: { invoice: Invoice }) {
             <Th style={{ textAlign: "left" }}>DESCRIPTION</Th>
             <Th>QTY</Th>
             <Th>UNIT PRICE</Th>
-            <Th>TAX 1%</Th>
-            <Th>TAX 2%</Th>
+            {(meta.taxColumns ?? "both") !== "tax2" && <Th>TAX 1%</Th>}
+            {(meta.taxColumns ?? "both") !== "tax1" && <Th>TAX 2%</Th>}
             <Th style={{ textAlign: "right" }}>TOTAL</Th>
           </tr>
         </thead>
@@ -237,14 +237,15 @@ function Standard({ invoice }: { invoice: Invoice }) {
                 <Td style={{ textAlign: "left" }}>{it.description || "—"}</Td>
                 <Td style={{ color: accent, fontWeight: 600 }}>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
-                <Td>{it.taxEnabled ? `${it.tax1Percent}%` : "N/A"}</Td>
-                <Td>{it.taxEnabled ? `${it.tax2Percent}%` : "N/A"}</Td>
+                {(meta.taxColumns ?? "both") !== "tax2" && <Td>{it.taxEnabled ? `${it.tax1Percent}%` : "N/A"}</Td>}
+                {(meta.taxColumns ?? "both") !== "tax1" && <Td>{it.taxEnabled ? `${it.tax2Percent}%` : "N/A"}</Td>}
                 <Td style={{ textAlign: "right", fontWeight: 700 }}>{formatCurrency(g, c)}</Td>
               </tr>
             );
           })}
         </tbody>
       </table>
+
 
       <TotalsBlock invoice={invoice} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
