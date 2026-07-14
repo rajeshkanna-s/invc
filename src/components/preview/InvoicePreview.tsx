@@ -581,7 +581,7 @@ function MetaRow({ k, v, muted, font }: { k: string; v: string; muted: string; f
 
 function Continental({ invoice }: { invoice: Invoice }) {
   const { meta, business, client, items, notes } = invoice;
-  const { totals, c, label, font, accent, muted } = useCommon(invoice);
+  const { totals, paidAmount, c, label, font, accent, muted } = useCommon(invoice);
   return (
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 24 }}>
