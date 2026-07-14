@@ -110,6 +110,80 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
 
 /* ---------------- Shared bits ---------------- */
 
+function PaidSeal({ date }: { date?: string }) {
+  const { invoice, dispatch } = useInvoice();
+  const seal = invoice.payment?.seal;
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const startRef = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
+
+  if (!seal?.enabled) return null;
+  const rotation = seal.rotation ?? -18;
+  const current = pos ?? { x: seal.x, y: seal.y };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    startRef.current = { px: e.clientX, py: e.clientY, ox: current.x, oy: current.y };
+    setPos(current);
+    e.preventDefault();
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!startRef.current) return;
+    const dx = e.clientX - startRef.current.px;
+    const dy = e.clientY - startRef.current.py;
+    // Clamp within page bounds (leave 40px inset)
+    const nx = Math.max(20, Math.min(794 - 200, startRef.current.ox + dx));
+    const ny = Math.max(20, Math.min(1123 - 100, startRef.current.oy + dy));
+    setPos({ x: nx, y: ny });
+  };
+  const onPointerUp = () => {
+    if (!startRef.current || !pos) return;
+    startRef.current = null;
+    dispatch({
+      type: "PATCH_PAYMENT",
+      patch: { seal: { enabled: true, x: pos.x, y: pos.y, rotation } },
+    });
+    setPos(null);
+  };
+
+  return (
+    <div
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      data-pdf-seal
+      style={{
+        position: "absolute",
+        left: current.x,
+        top: current.y,
+        transform: `rotate(${rotation}deg)`,
+        transformOrigin: "center",
+        cursor: "grab",
+        touchAction: "none",
+        userSelect: "none",
+        padding: "10px 22px",
+        border: "4px double #059669",
+        borderRadius: 10,
+        color: "#059669",
+        background: "rgba(255,255,255,0.4)",
+        fontWeight: 900,
+        letterSpacing: 6,
+        fontSize: 34,
+        lineHeight: 1,
+        textAlign: "center",
+        boxShadow: "0 0 0 1px rgba(5,150,105,0.15)",
+      }}
+    >
+      PAID
+      {date && (
+        <div style={{ fontSize: 10, letterSpacing: 2, marginTop: 4, fontWeight: 700 }}>
+          {date}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DraftWatermark({ color }: { color: string }) {
   return (
     <div
