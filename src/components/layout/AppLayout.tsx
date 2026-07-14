@@ -119,6 +119,7 @@ function Shell() {
           {tab === "editor" && <EditorTab />}
           {tab === "bulk" && <BulkUploadTab />}
           {tab === "history" && <HistoryTab onOpen={() => setTab("editor")} />}
+          {tab === "items" && <SavedItemsTab />}
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-[132px] lg:h-[calc(100vh-152px)] lg:overflow-y-auto print:h-auto print:overflow-visible">
