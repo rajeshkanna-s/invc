@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Package, Trash2 } from "lucide-react";
+import { Package, Plus, Trash2 } from "lucide-react";
 import { loadSavedItems, persistSavedItems, removeSavedItem, type SavedItem } from "@/utils/savedItems";
 import { SAVED_ITEMS_EVENT } from "@/utils/savedProfileKeys";
+import { newId } from "@/utils/idGenerator";
 
 export function useSavedItems() {
   const [items, setItems] = useState<SavedItem[]>([]);
