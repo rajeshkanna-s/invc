@@ -300,7 +300,9 @@ function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "
     <div data-pdf-block="totals" style={{ display: "flex", justifyContent: align === "right" ? "flex-end" : "flex-start", marginTop: 24 }}>
       <div style={{ width: 300, fontSize: 13 }}>
         <Row l="Subtotal:" v={formatCurrency(totals.subtotal, c)} lc={muted} vc={font} />
-        <Row l="Total Tax:" v={formatCurrency(totals.tax, c)} lc={muted} vc={font} />
+        {(invoice.meta.taxColumns ?? "both") !== "none" && (
+          <Row l="Total Tax:" v={formatCurrency(totals.tax, c)} lc={muted} vc={font} />
+        )}
         {invoice.meta.discountPercent > 0 && (
           <Row
             l={`Discount (${invoice.meta.discountPercent}%):`}
