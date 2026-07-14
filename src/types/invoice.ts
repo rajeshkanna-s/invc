@@ -28,6 +28,7 @@ export type TemplateStyle = "standard" | "spreadsheet" | "continental" | "compac
 
 export interface InvoiceMeta {
   invoiceNumber: string;
+  invoiceNumberPrefix?: string;
   status: InvoiceStatus;
   issueDate: string; // yyyy-mm-dd
   dueDate: string;
