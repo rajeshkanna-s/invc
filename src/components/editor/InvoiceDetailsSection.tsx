@@ -24,13 +24,13 @@ export function InvoiceDetailsSection() {
     const {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label,
+      tax1Label, tax2Label, invoiceNumberPrefix,
       showFooter, footerText, discountPercent,
     } = m;
     lsSet(SAVED_META_KEY, {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label,
+      tax1Label, tax2Label, invoiceNumberPrefix,
       showFooter, footerText, discountPercent,
     });
     setSaved(true);
