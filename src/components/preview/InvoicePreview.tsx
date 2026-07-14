@@ -180,7 +180,7 @@ function withAlpha(hex: string, a: number) {
 function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "right" | "left" }) {
   const { totals, c, label, font, accent, muted } = useCommon(invoice);
   return (
-    <div style={{ display: "flex", justifyContent: align === "right" ? "flex-end" : "flex-start", marginTop: 24 }}>
+    <div data-pdf-block="totals" style={{ display: "flex", justifyContent: align === "right" ? "flex-end" : "flex-start", marginTop: 24 }}>
       <div style={{ width: 300, fontSize: 13 }}>
         <Row l="Subtotal:" v={formatCurrency(totals.subtotal, c)} lc={muted} vc={font} />
         <Row l="Total Tax:" v={formatCurrency(totals.tax, c)} lc={muted} vc={font} />
