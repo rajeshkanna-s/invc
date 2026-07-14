@@ -336,7 +336,7 @@ export function PaymentSection() {
             <span className="inline-flex h-6 items-center rounded-md border border-indigo-500 bg-indigo-50 px-1.5 text-[10px] font-bold tracking-widest text-indigo-700">
               ADV
             </span>
-            Advance already paid by client
+            Advance / part payment already received
           </span>
           <input
             type="checkbox"
@@ -351,30 +351,45 @@ export function PaymentSection() {
           />
         </label>
         {pay.advancePaid !== undefined && (
-          <div className="mt-3">
-            <span className="mb-1.5 block text-xs font-medium text-slate-600">
-              Advance amount ({invoice.meta.currency})
-            </span>
-            <input
-              type="number"
-              min={0}
-              step="0.01"
-              value={pay.advancePaid}
-              onChange={(e) =>
-                dispatch({
-                  type: "PATCH_PAYMENT",
-                  patch: { advancePaid: Math.max(0, Number(e.target.value) || 0) },
-                })
-              }
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-              placeholder="0.00"
-            />
-            <p className="mt-1.5 text-xs text-slate-500">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">Label</span>
+              <input
+                type="text"
+                value={pay.advanceLabel ?? ""}
+                placeholder="Advance Paid"
+                onChange={(e) =>
+                  dispatch({ type: "PATCH_PAYMENT", patch: { advanceLabel: e.target.value } })
+                }
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+            <div>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">
+                Amount ({invoice.meta.currency})
+              </span>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                value={pay.advancePaid === 0 ? "" : pay.advancePaid}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  const n = raw === "" ? 0 : Math.max(0, Number(raw) || 0);
+                  dispatch({ type: "PATCH_PAYMENT", patch: { advancePaid: n } });
+                }}
+                onFocus={(e) => e.target.select()}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                placeholder="0.00"
+              />
+            </div>
+            <p className="sm:col-span-2 -mt-1 text-xs text-slate-500">
               This amount is subtracted from the grand total to show the balance due.
             </p>
           </div>
         )}
       </div>
+
 
 
 
