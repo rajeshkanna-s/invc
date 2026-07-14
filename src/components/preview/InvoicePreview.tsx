@@ -39,10 +39,11 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
     <div ref={ref} id="invoice-print-root" style={style}>
       {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
       {body}
-      <Footer color={meta.fontColor} />
+      {(meta.showFooter ?? true) && <Footer color={meta.fontColor} text={meta.footerText ?? "Thank you for your business!"} />}
     </div>
   );
 });
+
 
 /* ---------------- Shared bits ---------------- */
 
@@ -68,7 +69,7 @@ function DraftWatermark({ color }: { color: string }) {
   );
 }
 
-function Footer({ color }: { color: string }) {
+function Footer({ color, text }: { color: string; text: string }) {
   return (
     <div
       style={{
@@ -85,11 +86,12 @@ function Footer({ color }: { color: string }) {
         paddingTop: 12,
       }}
     >
-      <span>Thank you for your business!</span>
+      <span>{text}</span>
       <span>Page 1 of 1</span>
     </div>
   );
 }
+
 
 function useCommon(invoice: Invoice) {
   const totals = computeTotals(invoice);
@@ -207,7 +209,7 @@ function Standard({ invoice }: { invoice: Invoice }) {
             <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Issue Date</span>
             <b style={{ color: font }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
           </div>
-          {meta.dueDate && (
+          {meta.dueDate && (meta.showDueDate ?? true) && (
             <div>
               <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Due Date</span>
               <b style={{ color: font }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
@@ -222,8 +224,8 @@ function Standard({ invoice }: { invoice: Invoice }) {
             <Th style={{ textAlign: "left" }}>DESCRIPTION</Th>
             <Th>QTY</Th>
             <Th>UNIT PRICE</Th>
-            <Th>TAX 1%</Th>
-            <Th>TAX 2%</Th>
+            {(meta.taxColumns ?? "both") !== "tax2" && <Th>TAX 1%</Th>}
+            {(meta.taxColumns ?? "both") !== "tax1" && <Th>TAX 2%</Th>}
             <Th style={{ textAlign: "right" }}>TOTAL</Th>
           </tr>
         </thead>
@@ -235,14 +237,15 @@ function Standard({ invoice }: { invoice: Invoice }) {
                 <Td style={{ textAlign: "left" }}>{it.description || "—"}</Td>
                 <Td style={{ color: accent, fontWeight: 600 }}>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
-                <Td>{it.taxEnabled ? `${it.tax1Percent}%` : "N/A"}</Td>
-                <Td>{it.taxEnabled ? `${it.tax2Percent}%` : "N/A"}</Td>
+                {(meta.taxColumns ?? "both") !== "tax2" && <Td>{it.taxEnabled ? `${it.tax1Percent}%` : "N/A"}</Td>}
+                {(meta.taxColumns ?? "both") !== "tax1" && <Td>{it.taxEnabled ? `${it.tax2Percent}%` : "N/A"}</Td>}
                 <Td style={{ textAlign: "right", fontWeight: 700 }}>{formatCurrency(g, c)}</Td>
               </tr>
             );
           })}
         </tbody>
       </table>
+
 
       <TotalsBlock invoice={invoice} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
@@ -283,7 +286,7 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
             <td style={cell}>
               <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
               <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
-              {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+              {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
             </td>
           </tr>
         </tbody>
@@ -369,7 +372,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
         </div>
         <div style={{ textAlign: "right" }}>
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
-          {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+          {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
         </div>
       </div>
 
@@ -422,7 +425,7 @@ function Compact({ invoice }: { invoice: Invoice }) {
           <div style={{ fontSize: 26, fontWeight: 800, color: label }}>INVOICE</div>
           <MetaRow k="Invoice#" v={meta.invoiceNumber} muted={muted} font={font} />
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
-          {meta.dueDate && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
+          {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
         </div>
       </div>
 

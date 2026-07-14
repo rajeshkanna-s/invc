@@ -40,7 +40,12 @@ export interface InvoiceMeta {
   backgroundColor: string;
   labelColor: string;
   fontColor: string;
+  showDueDate?: boolean;
+  taxColumns?: "both" | "tax1" | "tax2";
+  showFooter?: boolean;
+  footerText?: string;
 }
+
 
 export interface Invoice {
   id: string;

@@ -25,11 +25,15 @@ export function InvoiceDetailsSection() {
           ))}
         </Select>
         <Field label="Issue Date" type="date" value={m.issueDate} onChange={(v) => patch({ issueDate: v })} />
-        <DueDateField
-          issueDate={m.issueDate}
-          dueDate={m.dueDate}
-          onChange={(v) => patch({ dueDate: v })}
-        />
+        {(m.showDueDate ?? true) ? (
+          <DueDateField
+            issueDate={m.issueDate}
+            dueDate={m.dueDate}
+            onChange={(v) => patch({ dueDate: v })}
+          />
+        ) : (
+          <div />
+        )}
         <Select label="Date Format" value={m.dateFormat} onChange={(v) => patch({ dateFormat: v as DateFormat })}>
           {DATE_FORMAT_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -66,10 +70,45 @@ export function InvoiceDetailsSection() {
             <option key={f} value={f}>{f}</option>
           ))}
         </Select>
+        <Select label="Tax Columns" value={m.taxColumns ?? "both"} onChange={(v) => patch({ taxColumns: v as "both" | "tax1" | "tax2" })}>
+          <option value="both">Tax 1 &amp; Tax 2</option>
+          <option value="tax1">Tax 1 only</option>
+          <option value="tax2">Tax 2 only</option>
+        </Select>
+      </div>
+
+      <div className="mt-4 space-y-2 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+        <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Display Options</span>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            checked={m.showDueDate ?? true}
+            onChange={(e) => patch({ showDueDate: e.target.checked })}
+            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          />
+          Show Due Date on invoice
+        </label>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            checked={m.showFooter ?? true}
+            onChange={(e) => patch({ showFooter: e.target.checked })}
+            className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          />
+          Show footer (thank you / page number)
+        </label>
+        {(m.showFooter ?? true) && (
+          <Field
+            label="Footer text"
+            value={m.footerText ?? ""}
+            onChange={(v) => patch({ footerText: v })}
+          />
+        )}
       </div>
     </Card>
   );
 }
+
 
 function Select({
   label,
