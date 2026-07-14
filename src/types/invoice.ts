@@ -55,6 +55,7 @@ export type PaymentMethod = "cash" | "upi" | "neft" | "imps" | "cheque" | "card"
 export type SealStyle = "classic" | "round" | "rounded" | "ribbon" | "badge";
 
 export interface PaymentDetails {
+  advanceLabel?: string;
   method?: PaymentMethod;
   reference?: string;
   paidDate?: string;

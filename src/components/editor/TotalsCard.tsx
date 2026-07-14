@@ -36,7 +36,7 @@ export function TotalsCard() {
         {t.advancePaid > 0 && (
           <>
             <Row
-              label="Advance Paid"
+              label={invoice.payment?.advanceLabel?.trim() || "Advance Paid"}
               value={`− ${formatCurrency(t.advancePaid, c)}`}
               labelClass="text-indigo-600"
               valueClass="text-indigo-600"
