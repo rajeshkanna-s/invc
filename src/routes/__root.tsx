@@ -84,13 +84,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Design, preview, and export professional PDF invoices in your browser. 100% local, no signup, no server.",
       },
       { name: "author", content: "Invoice Studio" },
-      { property: "og:title", content: "Invoice Studio — Free Invoice Generator" },
+      { property: "og:title", content: "Invoice Studio — Free Client-Side Invoice Generator" },
       {
         property: "og:description",
-        content: "Create beautiful invoices with live preview and instant PDF export. Runs entirely in your browser.",
+        content: "Design, preview, and export professional PDF invoices in your browser. 100% local, no signup, no server.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Invoice Studio — Free Client-Side Invoice Generator" },
+      { name: "twitter:description", content: "Design, preview, and export professional PDF invoices in your browser. 100% local, no signup, no server." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/d06c1674-fa46-4da3-a8b4-dc7a1fa8a6c9/id-preview-04c21818--3dc9702a-caff-4db5-8a6a-e2bba801db85.lovable.app-1784009978227.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/d06c1674-fa46-4da3-a8b4-dc7a1fa8a6c9/id-preview-04c21818--3dc9702a-caff-4db5-8a6a-e2bba801db85.lovable.app-1784009978227.png" },
     ],
     links: [
       {
