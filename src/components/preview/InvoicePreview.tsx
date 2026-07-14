@@ -321,7 +321,7 @@ function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "
         {totals.advancePaid > 0 && (
           <>
             <div style={{ marginTop: 8 }}>
-              <Row l="Advance Paid:" v={`− ${formatCurrency(totals.advancePaid, c)}`} lc={muted} vc={accent} />
+              <Row l={`${invoice.payment?.advanceLabel?.trim() || "Advance Paid"}:`} v={`− ${formatCurrency(totals.advancePaid, c)}`} lc={muted} vc={accent} />
             </div>
             <div style={{ height: 1, background: withAlpha(font, 0.15), margin: "6px 0" }} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
