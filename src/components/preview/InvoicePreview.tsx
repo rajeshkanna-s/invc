@@ -156,182 +156,58 @@ function PaidSeal({ date }: { date?: string }) {
     touchAction: "none",
     userSelect: "none",
     color,
-    fontFamily: '"Georgia", "Times New Roman", serif',
     fontWeight: 900,
     textAlign: "center",
     lineHeight: 1,
-    filter: "contrast(1.05)",
   };
 
-  // Subtle ink-bleed / distressed shadow (kept light so it looks like a stamp)
-  const inkShadow = `0 0 0 0.5px ${withAlpha(color, 0.55)}, 0 1px 0 ${withAlpha(color, 0.15)}`;
-  const paper = "rgba(255,255,255,0.15)";
-
   const dateEl = date ? (
-    <div style={{ fontSize: 10, letterSpacing: 3, marginTop: 6, fontWeight: 700, opacity: 0.82, fontFamily: '"Courier New", monospace' }}>
-      {date.toUpperCase()}
+    <div style={{ fontSize: 9, letterSpacing: 2, marginTop: 4, fontWeight: 700, opacity: 0.85 }}>
+      {date}
     </div>
   ) : null;
 
   let inner: ReactNode = null;
   if (style === "classic") {
     inner = (
-      <div
-        style={{
-          padding: "12px 26px 10px",
-          border: `3px double ${color}`,
-          borderRadius: 4,
-          background: paper,
-          boxShadow: `inset 0 0 0 1px ${withAlpha(color, 0.4)}`,
-          textShadow: inkShadow,
-        }}
-      >
-        <div style={{ fontSize: 9, letterSpacing: 4, opacity: 0.75, marginBottom: 4, fontFamily: '"Helvetica", Arial, sans-serif' }}>
-          ✦ RECEIVED WITH THANKS ✦
-        </div>
-        <div style={{ letterSpacing: 10, fontSize: 40, fontStyle: "italic" }}>PAID</div>
+      <div style={{ padding: "10px 22px", border: `4px double ${color}`, borderRadius: 6, background: "rgba(255,255,255,0.35)", letterSpacing: 6, fontSize: 34 }}>
+        PAID
         {dateEl}
       </div>
     );
   } else if (style === "rounded") {
     inner = (
-      <div
-        style={{
-          padding: "14px 34px 12px",
-          border: `3px solid ${color}`,
-          borderRadius: 999,
-          background: paper,
-          boxShadow: `inset 0 0 0 2px ${paper}, inset 0 0 0 3px ${withAlpha(color, 0.35)}`,
-          textShadow: inkShadow,
-        }}
-      >
-        <div style={{ letterSpacing: 8, fontSize: 34 }}>PAID</div>
-        {date && (
-          <div style={{ fontSize: 9, letterSpacing: 3, marginTop: 4, fontWeight: 700, opacity: 0.8, fontFamily: '"Courier New", monospace' }}>
-            {date}
-          </div>
-        )}
+      <div style={{ padding: "12px 26px", border: `3px solid ${color}`, borderRadius: 999, background: "rgba(255,255,255,0.35)", letterSpacing: 5, fontSize: 30 }}>
+        PAID
+        {dateEl}
       </div>
     );
   } else if (style === "round") {
-    // Circular stamp with curved top text
-    const size = 150;
     inner = (
-      <div
-        style={{
-          width: size,
-          height: size,
-          borderRadius: "50%",
-          border: `3.5px solid ${color}`,
-          boxShadow: `inset 0 0 0 2px ${paper}, inset 0 0 0 4px ${withAlpha(color, 0.35)}`,
-          background: paper,
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          textShadow: inkShadow,
-        }}
-      >
-        <svg viewBox="0 0 150 150" width={size} height={size} style={{ position: "absolute", inset: 0 }}>
-          <defs>
-            <path id="seal-top" d="M 20,75 A 55,55 0 0 1 130,75" fill="none" />
-            <path id="seal-bot" d="M 20,80 A 55,55 0 0 0 130,80" fill="none" />
-          </defs>
-          <text fill={color} fontSize="11" fontFamily="Georgia, serif" fontWeight="700" letterSpacing="4">
-            <textPath href="#seal-top" startOffset="50%" textAnchor="middle">✦ RECEIVED · WITH · THANKS ✦</textPath>
-          </text>
-          <text fill={color} fontSize="9" fontFamily="Courier New, monospace" fontWeight="700" letterSpacing="3">
-            <textPath href="#seal-bot" startOffset="50%" textAnchor="middle">{date ? date.toUpperCase() : ""}</textPath>
-          </text>
-        </svg>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
-          <div style={{ width: 60, height: 1, background: color, opacity: 0.5 }} />
-          <div style={{ letterSpacing: 6, fontSize: 26, fontStyle: "italic" }}>PAID</div>
-          <div style={{ width: 60, height: 1, background: color, opacity: 0.5 }} />
-        </div>
+      <div style={{ width: 130, height: 130, borderRadius: "50%", border: `4px solid ${color}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.35)", letterSpacing: 4, fontSize: 26 }}>
+        PAID
+        {dateEl}
       </div>
     );
   } else if (style === "badge") {
-    // Double-ring official badge with star crown
-    const size = 160;
     inner = (
-      <div
-        style={{
-          width: size,
-          height: size,
-          borderRadius: "50%",
-          border: `3px solid ${color}`,
-          boxShadow: `inset 0 0 0 5px ${paper}, inset 0 0 0 6px ${color}, inset 0 0 0 10px ${paper}, inset 0 0 0 11px ${withAlpha(color, 0.55)}`,
-          background: paper,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          textShadow: inkShadow,
-          gap: 2,
-        }}
-      >
-        <div style={{ fontSize: 12, letterSpacing: 3, opacity: 0.8, fontFamily: '"Helvetica", Arial, sans-serif' }}>★ ★ ★</div>
-        <div style={{ fontSize: 9, letterSpacing: 4, opacity: 0.75, fontFamily: '"Helvetica", Arial, sans-serif' }}>VERIFIED</div>
-        <div style={{ letterSpacing: 6, fontSize: 28, fontStyle: "italic", marginTop: 2 }}>PAID</div>
-        <div style={{ width: 70, height: 1, background: color, opacity: 0.5, marginTop: 2 }} />
-        {date && (
-          <div style={{ fontSize: 8, letterSpacing: 2, fontWeight: 700, opacity: 0.8, fontFamily: '"Courier New", monospace' }}>
-            {date}
-          </div>
-        )}
+      <div style={{ width: 140, height: 140, borderRadius: "50%", border: `3px solid ${color}`, boxShadow: `inset 0 0 0 6px rgba(255,255,255,0.6), inset 0 0 0 8px ${color}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(255,255,255,0.35)", letterSpacing: 4, fontSize: 26 }}>
+        <span style={{ fontSize: 10, letterSpacing: 3, opacity: 0.7 }}>★ VERIFIED ★</span>
+        <span style={{ marginTop: 2 }}>PAID</span>
+        {dateEl}
       </div>
     );
   } else if (style === "ribbon") {
     inner = (
-      <div style={{ position: "relative", display: "inline-block", paddingLeft: 14, paddingRight: 14 }}>
-        {/* Left notch */}
-        <span
-          style={{
-            position: "absolute",
-            left: 0,
-            top: "50%",
-            transform: "translateY(-50%)",
-            width: 0,
-            height: 0,
-            borderTop: "26px solid transparent",
-            borderBottom: "26px solid transparent",
-            borderRight: `14px solid ${color}`,
-          }}
-        />
-        {/* Right notch */}
-        <span
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "50%",
-            transform: "translateY(-50%)",
-            width: 0,
-            height: 0,
-            borderTop: "26px solid transparent",
-            borderBottom: "26px solid transparent",
-            borderLeft: `14px solid ${color}`,
-          }}
-        />
-        <div
-          style={{
-            position: "relative",
-            padding: "12px 28px 10px",
-            background: color,
-            color: "#fff",
-            boxShadow: `inset 0 0 0 1px rgba(255,255,255,0.35), inset 0 0 0 2px ${color}, 0 2px 0 ${withAlpha(color, 0.45)}`,
-          }}
-        >
-          <div style={{ fontSize: 8, letterSpacing: 4, opacity: 0.85, marginBottom: 2, fontFamily: '"Helvetica", Arial, sans-serif' }}>
-            SETTLED · IN · FULL
+      <div style={{ position: "relative", padding: "12px 32px", background: color, color: "#fff", letterSpacing: 6, fontSize: 30, boxShadow: `0 2px 0 ${withAlpha(color, 0.5)}` }}>
+        <span style={{ position: "absolute", left: -10, top: "50%", transform: "translateY(-50%) rotate(45deg)", width: 20, height: 20, background: color, opacity: 0.6 }} />
+        <span style={{ position: "absolute", right: -10, top: "50%", transform: "translateY(-50%) rotate(45deg)", width: 20, height: 20, background: color, opacity: 0.6 }} />
+        <span style={{ position: "relative" }}>PAID</span>
+        {date && (
+          <div style={{ fontSize: 9, letterSpacing: 2, marginTop: 4, fontWeight: 700, position: "relative" }}>
+            {date}
           </div>
-          <div style={{ letterSpacing: 8, fontSize: 30, fontStyle: "italic" }}>PAID</div>
-          {date && (
-            <div style={{ fontSize: 9, letterSpacing: 3, marginTop: 4, fontWeight: 700, opacity: 0.9, fontFamily: '"Courier New", monospace' }}>
-              {date}
-            </div>
-          )}
-        </div>
+        )}
       </div>
     );
   }
