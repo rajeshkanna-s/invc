@@ -81,6 +81,14 @@ export function ItemsSection() {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
+                    title={justSavedId === it.id ? "Saved to library" : "Save to library"}
+                    onClick={() => saveToLibrary(it)}
+                    className={`rounded-md p-1.5 ${justSavedId === it.id ? "text-emerald-600 bg-emerald-50" : "text-slate-500 hover:bg-slate-200"}`}
+                  >
+                    <BookmarkPlus className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
                     title="Duplicate"
                     onClick={() => dispatch({ type: "DUPLICATE_ITEM", id: it.id })}
                     className="rounded-md p-1.5 text-slate-500 hover:bg-slate-200"
