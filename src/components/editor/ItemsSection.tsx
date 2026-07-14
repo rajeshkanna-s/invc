@@ -26,9 +26,35 @@ export function ItemsSection() {
   const [justSavedId, setJustSavedId] = useState<string | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
+  const [numberDrafts, setNumberDrafts] = useState<Record<string, string>>({});
 
   const advanced = !!invoice.customColumns?.length;
   const customCols = invoice.customColumns ?? [];
+
+  const getNumberValue = (key: string, value: number | undefined) => numberDrafts[key] ?? String(value ?? 0);
+
+  const editNumber = (key: string, raw: string, onValidNumber: (value: number) => void) => {
+    setNumberDrafts((prev) => ({ ...prev, [key]: raw }));
+    if (raw.trim() === "" || raw === "-" || raw === "." || raw === "-.") {
+      onValidNumber(0);
+      return;
+    }
+    const next = Number(raw);
+    if (Number.isFinite(next)) onValidNumber(next);
+  };
+
+  const focusNumber = (key: string, value: number | undefined) => {
+    if (numberDrafts[key] === undefined && (value ?? 0) === 0) {
+      setNumberDrafts((prev) => ({ ...prev, [key]: "" }));
+    }
+  };
+
+  const finishNumber = (key: string) => {
+    setNumberDrafts((prev) => {
+      const { [key]: _removed, ...rest } = prev;
+      return rest;
+    });
+  };
 
   const addFromSaved = (patches: Partial<LineItem>[]) => {
     patches.forEach((p) => dispatch({ type: "ADD_ITEM", item: p }));
@@ -190,6 +216,7 @@ export function ItemsSection() {
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {customCols.map((col) => {
                       const raw = it.customValues?.[col.id];
+                      const numberKey = `${it.id}:custom:${col.id}`;
                       return (
                         <div key={col.id}>
                           <span className="mb-1.5 block text-xs font-medium text-slate-600">
@@ -201,13 +228,28 @@ export function ItemsSection() {
                           <input
                             type={col.type === "number" ? "number" : "text"}
                             step={col.type === "number" ? "0.01" : undefined}
-                            value={raw === undefined ? "" : String(raw)}
+                            value={col.type === "number" ? getNumberValue(numberKey, typeof raw === "number" ? raw : Number(raw) || 0) : raw === undefined ? "" : String(raw)}
+                            onFocus={() => {
+                              if (col.type === "number") focusNumber(numberKey, typeof raw === "number" ? raw : Number(raw) || 0);
+                            }}
+                            onBlur={() => {
+                              if (col.type === "number") finishNumber(numberKey);
+                            }}
                             onChange={(e) => {
-                              const v = col.type === "number" ? (parseFloat(e.target.value) || 0) : e.target.value;
+                              if (col.type === "number") {
+                                editNumber(numberKey, e.target.value, (v) => {
+                                  dispatch({
+                                    type: "UPDATE_ITEM",
+                                    id: it.id,
+                                    patch: { customValues: { ...(it.customValues ?? {}), [col.id]: v } },
+                                  });
+                                });
+                                return;
+                              }
                               dispatch({
                                 type: "UPDATE_ITEM",
                                 id: it.id,
-                                patch: { customValues: { ...(it.customValues ?? {}), [col.id]: v } },
+                                patch: { customValues: { ...(it.customValues ?? {}), [col.id]: e.target.value } },
                               });
                             }}
                             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
@@ -224,8 +266,10 @@ export function ItemsSection() {
                         type="number"
                         min={0}
                         step="0.01"
-                        value={it.quantity}
-                        onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { quantity: parseFloat(e.target.value) || 0 } })}
+                        value={getNumberValue(`${it.id}:quantity`, it.quantity)}
+                        onFocus={() => focusNumber(`${it.id}:quantity`, it.quantity)}
+                        onBlur={() => finishNumber(`${it.id}:quantity`)}
+                        onChange={(e) => editNumber(`${it.id}:quantity`, e.target.value, (quantity) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { quantity } }))}
                         className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                       />
                     </div>
@@ -235,8 +279,10 @@ export function ItemsSection() {
                         type="number"
                         min={0}
                         step="0.01"
-                        value={it.unitPrice}
-                        onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { unitPrice: parseFloat(e.target.value) || 0 } })}
+                        value={getNumberValue(`${it.id}:unitPrice`, it.unitPrice)}
+                        onFocus={() => focusNumber(`${it.id}:unitPrice`, it.unitPrice)}
+                        onBlur={() => finishNumber(`${it.id}:unitPrice`)}
+                        onChange={(e) => editNumber(`${it.id}:unitPrice`, e.target.value, (unitPrice) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { unitPrice } }))}
                         className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                       />
                     </div>
@@ -252,8 +298,10 @@ export function ItemsSection() {
                       type="number"
                       min={0}
                       step="0.01"
-                      value={it.tax1Percent}
-                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax1Percent: parseFloat(e.target.value) || 0 } })}
+                      value={getNumberValue(`${it.id}:tax1Percent`, it.tax1Percent)}
+                      onFocus={() => focusNumber(`${it.id}:tax1Percent`, it.tax1Percent)}
+                      onBlur={() => finishNumber(`${it.id}:tax1Percent`)}
+                      onChange={(e) => editNumber(`${it.id}:tax1Percent`, e.target.value, (tax1Percent) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax1Percent } }))}
                       className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     />
                   </div>
@@ -263,8 +311,10 @@ export function ItemsSection() {
                       type="number"
                       min={0}
                       step="0.01"
-                      value={it.tax2Percent}
-                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax2Percent: parseFloat(e.target.value) || 0 } })}
+                      value={getNumberValue(`${it.id}:tax2Percent`, it.tax2Percent)}
+                      onFocus={() => focusNumber(`${it.id}:tax2Percent`, it.tax2Percent)}
+                      onBlur={() => finishNumber(`${it.id}:tax2Percent`)}
+                      onChange={(e) => editNumber(`${it.id}:tax2Percent`, e.target.value, (tax2Percent) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax2Percent } }))}
                       className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     />
                   </div>
