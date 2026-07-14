@@ -413,7 +413,7 @@ export function PaymentSection() {
 
 
 
-      {selected && (
+      {selected && isPaid && (
         <div className="mt-4 grid gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 sm:grid-cols-2">
           <div>
             <span className="mb-1.5 block text-xs font-medium text-slate-600">Paid on</span>
