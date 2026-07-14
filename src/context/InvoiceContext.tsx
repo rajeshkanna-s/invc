@@ -92,6 +92,8 @@ function reducer(state: Invoice, action: Action): Invoice {
         templateId: action.templateId,
         meta: { ...state.meta, primaryColor: action.primaryColor },
       });
+    case "SET_CUSTOM_COLUMNS":
+      return touch({ ...state, customColumns: action.columns && action.columns.length ? action.columns : undefined });
     case "RESET":
       return createDefaultInvoice();
     default:
