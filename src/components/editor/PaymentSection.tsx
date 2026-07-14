@@ -148,54 +148,58 @@ export function PaymentSection() {
         )}
       </div>
 
-      <p className="mb-2 text-xs text-slate-500">
-        Drag to reorder your preferred methods, then click one to mark this invoice as paid.
-      </p>
+      {isPaid && (
+        <>
+          <p className="mb-2 text-xs text-slate-500">
+            Drag to reorder your preferred methods, then click one to mark this invoice as paid.
+          </p>
 
-      <div className="flex flex-wrap gap-2">
-        {methods.map((m, idx) => {
-          const Icon = m.icon;
-          const active = pay.method === m.id;
-          const isDragging = dragIdx === idx;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              draggable
-              onDragStart={(e) => {
-                setDragIdx(idx);
-                e.dataTransfer.effectAllowed = "move";
-              }}
-              onDragOver={(e) => {
-                if (dragIdx === null || dragIdx === idx) return;
-                e.preventDefault();
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (dragIdx === null || dragIdx === idx) return;
-                setMethods((cur) => {
-                  const next = [...cur];
-                  const [moved] = next.splice(dragIdx, 1);
-                  next.splice(idx, 0, moved);
-                  return next;
-                });
-                setDragIdx(null);
-              }}
-              onDragEnd={() => setDragIdx(null)}
-              onClick={() => setMethod(m.id)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                active
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
-              } ${isDragging ? "opacity-40" : ""}`}
-            >
-              <GripVertical className="h-3.5 w-3.5 text-slate-400" />
-              <Icon className="h-4 w-4" />
-              {m.label}
-            </button>
-          );
-        })}
-      </div>
+          <div className="flex flex-wrap gap-2">
+            {methods.map((m, idx) => {
+              const Icon = m.icon;
+              const active = pay.method === m.id;
+              const isDragging = dragIdx === idx;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  draggable
+                  onDragStart={(e) => {
+                    setDragIdx(idx);
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                  onDragOver={(e) => {
+                    if (dragIdx === null || dragIdx === idx) return;
+                    e.preventDefault();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragIdx === null || dragIdx === idx) return;
+                    setMethods((cur) => {
+                      const next = [...cur];
+                      const [moved] = next.splice(dragIdx, 1);
+                      next.splice(idx, 0, moved);
+                      return next;
+                    });
+                    setDragIdx(null);
+                  }}
+                  onDragEnd={() => setDragIdx(null)}
+                  onClick={() => setMethod(m.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                    active
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                  } ${isDragging ? "opacity-40" : ""}`}
+                >
+                  <GripVertical className="h-3.5 w-3.5 text-slate-400" />
+                  <Icon className="h-4 w-4" />
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
         <label className="flex items-center justify-between gap-2 text-sm text-slate-700">
