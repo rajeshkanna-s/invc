@@ -96,18 +96,18 @@ function Shell() {
             <TabBtn active={tab === "editor"} onClick={() => setTab("editor")} icon={<FileText className="h-4 w-4" />} label="Editor" />
             <TabBtn active={tab === "bulk"} onClick={() => setTab("bulk")} icon={<Upload className="h-4 w-4" />} label="Bulk Upload" />
             <TabBtn
-              active={tab === "history"}
-              onClick={() => setTab("history")}
-              icon={<History className="h-4 w-4" />}
-              label="History"
-              badge={historyCount}
-            />
-            <TabBtn
               active={tab === "items"}
               onClick={() => setTab("items")}
               icon={<Package className="h-4 w-4" />}
               label="Items"
               badge={savedItemsCount}
+            />
+            <TabBtn
+              active={tab === "history"}
+              onClick={() => setTab("history")}
+              icon={<History className="h-4 w-4" />}
+              label="History"
+              badge={historyCount}
             />
           </div>
         </div>
