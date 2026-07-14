@@ -22,6 +22,14 @@ export interface LineItem {
   tax1Percent: number;
   tax2Percent: number;
   taxEnabled: boolean;
+  customValues?: Record<string, string | number>;
+}
+
+export interface CustomColumn {
+  id: string;
+  name: string;
+  type: "text" | "number";
+  includeInAmount?: boolean;
 }
 
 export type TemplateStyle = "standard" | "spreadsheet" | "continental" | "compact";
