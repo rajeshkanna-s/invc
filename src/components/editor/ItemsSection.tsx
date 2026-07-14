@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { BookmarkPlus, Copy, GripVertical, Package, Plus, Trash2, Zap } from "lucide-react";
+import { BookmarkPlus, Copy, GripVertical, Package, Plus, Settings2, Trash2, Zap } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
 import { computeLine } from "@/utils/calculations";
 import { formatCurrency, currencyByCode } from "@/utils/currencyFormatter";
 import { SavedItemsPicker } from "./SavedItemsPicker";
+import { AdvancedColumnsDialog } from "./AdvancedColumnsDialog";
 import { addSavedItemFromLine } from "@/utils/savedItems";
 import type { LineItem } from "@/types/invoice";
 
@@ -21,9 +22,13 @@ export function ItemsSection() {
   const { invoice, dispatch } = useInvoice();
   const sym = currencyByCode(invoice.meta.currency).symbol;
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [advOpen, setAdvOpen] = useState(false);
   const [justSavedId, setJustSavedId] = useState<string | null>(null);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
+
+  const advanced = !!invoice.customColumns?.length;
+  const customCols = invoice.customColumns ?? [];
 
   const addFromSaved = (patches: Partial<LineItem>[]) => {
     patches.forEach((p) => dispatch({ type: "ADD_ITEM", item: p }));
@@ -36,44 +41,69 @@ export function ItemsSection() {
   };
 
   return (
-    <Card title="Items / Services">
-      <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <div className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800">
-            <Zap className="h-4 w-4" /> Apply GST to all items
+    <Card
+      title="Items / Services"
+      right={
+        <button
+          type="button"
+          onClick={() => setAdvOpen(true)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+            advanced
+              ? "border-indigo-300 bg-indigo-600 text-white hover:bg-indigo-700"
+              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          }`}
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+          Adv{advanced ? ` · ${customCols.length}` : ""}
+        </button>
+      }
+    >
+      {!advanced && (
+        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <div className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800">
+              <Zap className="h-4 w-4" /> Apply GST to all items
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+              <span className="relative inline-block h-5 w-9">
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={invoice.taxInclusive}
+                  onChange={(e) => dispatch({ type: "PATCH", patch: { taxInclusive: e.target.checked } })}
+                />
+                <span className="absolute inset-0 rounded-full bg-slate-300 transition peer-checked:bg-indigo-600" />
+                <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4" />
+              </span>
+              Tax Inclusive
+            </label>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700">
-            <span className="relative inline-block h-5 w-9">
-              <input
-                type="checkbox"
-                className="peer sr-only"
-                checked={invoice.taxInclusive}
-                onChange={(e) => dispatch({ type: "PATCH", patch: { taxInclusive: e.target.checked } })}
-              />
-              <span className="absolute inset-0 rounded-full bg-slate-300 transition peer-checked:bg-indigo-600" />
-              <span className="absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4" />
-            </span>
-            Tax Inclusive
-          </label>
+          <div className="flex flex-wrap gap-2">
+            {GST_PRESETS.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => dispatch({ type: "APPLY_TAX_ALL", tax1: p.t1, tax2: p.t2, enabled: p.enabled })}
+                className="rounded-lg border border-amber-200 bg-white px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {GST_PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              onClick={() => dispatch({ type: "APPLY_TAX_ALL", tax1: p.t1, tax2: p.t2, enabled: p.enabled })}
-              className="rounded-lg border border-amber-200 bg-white px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
-            >
-              {p.label}
-            </button>
-          ))}
+      )}
+
+      {advanced && (
+        <div className="mb-4 rounded-lg border border-indigo-200 bg-indigo-50/60 p-3 text-xs text-indigo-800">
+          Advanced mode: {customCols.length} custom column{customCols.length === 1 ? "" : "s"} —{" "}
+          {customCols.map((c) => c.name).join(", ")}. Amount = product of columns marked &ldquo;× Amount&rdquo;.
         </div>
-      </div>
+      )}
 
       <div className="space-y-3">
         {invoice.items.map((it, idx) => {
-          const total = computeLine(it, invoice.taxInclusive).gross;
-          
+          const total = computeLine(it, invoice.taxInclusive, invoice.customColumns).gross;
+
           const isDragging = dragIdx === idx;
           const isOver = overIdx === idx && dragIdx !== null && dragIdx !== idx;
           return (
@@ -115,14 +145,16 @@ export function ItemsSection() {
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    title={justSavedId === it.id ? "Saved to library" : "Save to library"}
-                    onClick={() => saveToLibrary(it)}
-                    className={`rounded-md p-1.5 ${justSavedId === it.id ? "text-emerald-600 bg-emerald-50" : "text-slate-500 hover:bg-slate-200"}`}
-                  >
-                    <BookmarkPlus className="h-4 w-4" />
-                  </button>
+                  {!advanced && (
+                    <button
+                      type="button"
+                      title={justSavedId === it.id ? "Saved to library" : "Save to library"}
+                      onClick={() => saveToLibrary(it)}
+                      className={`rounded-md p-1.5 ${justSavedId === it.id ? "text-emerald-600 bg-emerald-50" : "text-slate-500 hover:bg-slate-200"}`}
+                    >
+                      <BookmarkPlus className="h-4 w-4" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     title="Duplicate"
@@ -153,66 +185,100 @@ export function ItemsSection() {
                     className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3 md:grid-cols-[110px_1fr]">
+
+                {advanced ? (
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {customCols.map((col) => {
+                      const raw = it.customValues?.[col.id];
+                      return (
+                        <div key={col.id}>
+                          <span className="mb-1.5 block text-xs font-medium text-slate-600">
+                            {col.name}
+                            {col.type === "number" && col.includeInAmount && (
+                              <span className="ml-1 rounded bg-indigo-100 px-1 text-[10px] font-semibold text-indigo-700">× AMOUNT</span>
+                            )}
+                          </span>
+                          <input
+                            type={col.type === "number" ? "number" : "text"}
+                            step={col.type === "number" ? "0.01" : undefined}
+                            value={raw === undefined ? "" : String(raw)}
+                            onChange={(e) => {
+                              const v = col.type === "number" ? (parseFloat(e.target.value) || 0) : e.target.value;
+                              dispatch({
+                                type: "UPDATE_ITEM",
+                                id: it.id,
+                                patch: { customValues: { ...(it.customValues ?? {}), [col.id]: v } },
+                              });
+                            }}
+                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-[110px_1fr]">
+                    <div>
+                      <span className="mb-1.5 block text-xs font-medium text-slate-600">Qty</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={it.quantity}
+                        onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { quantity: parseFloat(e.target.value) || 0 } })}
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                      />
+                    </div>
+                    <div>
+                      <span className="mb-1.5 block text-xs font-medium text-slate-600">Unit Price {sym}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={it.unitPrice}
+                        onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { unitPrice: parseFloat(e.target.value) || 0 } })}
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {!advanced && (
+                <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-3">
                   <div>
-                    <span className="mb-1.5 block text-xs font-medium text-slate-600">Qty</span>
+                    <span className="mb-1.5 block text-xs font-medium text-slate-600">{invoice.meta.tax1Label ?? "Tax 1"} (%)</span>
                     <input
                       type="number"
                       min={0}
                       step="0.01"
-                      value={it.quantity}
-                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { quantity: parseFloat(e.target.value) || 0 } })}
+                      value={it.tax1Percent}
+                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax1Percent: parseFloat(e.target.value) || 0 } })}
                       className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     />
                   </div>
                   <div>
-                    <span className="mb-1.5 block text-xs font-medium text-slate-600">Unit Price {sym}</span>
+                    <span className="mb-1.5 block text-xs font-medium text-slate-600">{invoice.meta.tax2Label ?? "Tax 2"} (%)</span>
                     <input
                       type="number"
                       min={0}
                       step="0.01"
-                      value={it.unitPrice}
-                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { unitPrice: parseFloat(e.target.value) || 0 } })}
+                      value={it.tax2Percent}
+                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax2Percent: parseFloat(e.target.value) || 0 } })}
                       className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     />
                   </div>
+                  <label className="inline-flex items-end gap-2 pb-2 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={it.taxEnabled}
+                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { taxEnabled: e.target.checked } })}
+                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    Tax
+                  </label>
                 </div>
-              </div>
-
-
-              <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-3">
-                <div>
-                  <span className="mb-1.5 block text-xs font-medium text-slate-600">{invoice.meta.tax1Label ?? "Tax 1"} (%)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={it.tax1Percent}
-                    onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax1Percent: parseFloat(e.target.value) || 0 } })}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
-                </div>
-                <div>
-                  <span className="mb-1.5 block text-xs font-medium text-slate-600">{invoice.meta.tax2Label ?? "Tax 2"} (%)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={it.tax2Percent}
-                    onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { tax2Percent: parseFloat(e.target.value) || 0 } })}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                  />
-                </div>
-                <label className="inline-flex items-end gap-2 pb-2 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={it.taxEnabled}
-                    onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { taxEnabled: e.target.checked } })}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                  />
-                  Tax
-                </label>
-              </div>
+              )}
 
               <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
                 <span className="text-xs font-medium text-slate-500">Item Total</span>
@@ -231,13 +297,15 @@ export function ItemsSection() {
         >
           <Plus className="h-4 w-4" /> Add Item
         </button>
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100"
-        >
-          <Package className="h-4 w-4" /> Add from Saved
-        </button>
+        {!advanced && (
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100"
+          >
+            <Package className="h-4 w-4" /> Add from Saved
+          </button>
+        )}
       </div>
 
       <SavedItemsPicker
@@ -246,7 +314,7 @@ export function ItemsSection() {
         onAdd={addFromSaved}
         currencySymbol={sym}
       />
+      <AdvancedColumnsDialog open={advOpen} onClose={() => setAdvOpen(false)} />
     </Card>
   );
 }
-
