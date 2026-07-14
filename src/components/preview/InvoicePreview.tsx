@@ -297,7 +297,7 @@ function Standard({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
+              <tr data-pdf-row key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
                 <Td style={{ textAlign: "left" }}>{it.description || "—"}</Td>
                 <Td style={{ color: accent, fontWeight: 600 }}>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
@@ -369,7 +369,7 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id}>
+              <tr data-pdf-row key={it.id}>
                 <td style={{ ...cell, textAlign: "left" }}>{it.description || "—"}</td>
                 <td style={{ ...cell, textAlign: "center" }}>{it.quantity}</td>
                 <td style={{ ...cell, textAlign: "center" }}>{formatCurrency(it.unitPrice, c)}</td>
@@ -453,7 +453,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
+              <tr data-pdf-row key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
                 <Td style={{ textAlign: "left", color: accent, fontWeight: 600 }}>{it.description || "—"}</Td>
                 <Td>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
@@ -512,7 +512,7 @@ function Compact({ invoice }: { invoice: Invoice }) {
           {items.map((it) => {
             const g = computeLine(it, invoice.taxInclusive).gross;
             return (
-              <tr key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.08)}` }}>
+              <tr data-pdf-row key={it.id} style={{ borderBottom: `1px solid ${withAlpha(font, 0.08)}` }}>
                 <Td style={{ textAlign: "left", color: accent, fontWeight: 600 }}>{it.description || "—"}</Td>
                 <Td>{it.quantity}</Td>
                 <Td>{formatCurrency(it.unitPrice, c)}</Td>
