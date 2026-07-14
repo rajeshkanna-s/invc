@@ -567,9 +567,9 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
 
 function MetaRow({ k, v, muted, font }: { k: string; v: string; muted: string; font: string }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "3px 0" }}>
-      <span style={{ color: muted }}>{k}</span>
-      <span style={{ color: font, fontWeight: 600 }}>{v}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 24, fontSize: 11, padding: "3px 0" }}>
+      <span style={{ color: muted, whiteSpace: "nowrap" }}>{k}</span>
+      <span style={{ color: font, fontWeight: 600, whiteSpace: "nowrap" }}>{v}</span>
     </div>
   );
 }
