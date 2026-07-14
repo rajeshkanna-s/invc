@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Banknote, Check, CheckCircle2, CreditCard, GripVertical, Landmark, Receipt, Save, Smartphone, Wallet } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
-import { Card } from "./inputs";
+import { Card, Select } from "./inputs";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import { SAVED_PAYMENT_KEY } from "@/utils/savedProfileKeys";
-import type { PaymentMethod, SealStyle } from "@/types/invoice";
+import type { PaymentMethod, SealStyle, InvoiceStatus } from "@/types/invoice";
+
+const STATUSES: InvoiceStatus[] = ["draft", "sent", "paid", "overdue"];
 
 type MethodDef = { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }>; needsRef: boolean; refLabel: string };
 
