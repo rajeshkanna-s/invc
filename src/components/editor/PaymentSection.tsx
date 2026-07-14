@@ -120,6 +120,16 @@ export function PaymentSection() {
         </button>
       }
     >
+      <div className="mb-3 grid gap-3 sm:grid-cols-2">
+        <Select label="Status" value={invoice.meta.status} onChange={(v) => dispatch({ type: "PATCH_META", patch: { status: v as InvoiceStatus } })}>
+          {STATUSES.map((s) => (
+            <option key={s} value={s} className="capitalize">
+              {s.charAt(0).toUpperCase() + s.slice(1)}
+            </option>
+          ))}
+        </Select>
+      </div>
+
       <div className="mb-3 flex items-center justify-between">
         <div className="inline-flex items-center gap-2 text-sm text-slate-700">
           <CheckCircle2 className={`h-4 w-4 ${isPaid ? "text-emerald-600" : "text-slate-400"}`} />
