@@ -327,7 +327,7 @@ function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "
             <div style={{ height: 1, background: withAlpha(font, 0.15), margin: "6px 0" }} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: label }}>
-                {invoice.meta.status === "paid" ? "Balance Paid:" : "Balance Due:"}
+                {invoice.meta.status === "paid" ? "Balance Due Paid:" : "Balance Due:"}
               </span>
               <span style={{ fontSize: 18, fontWeight: 800, color: accent }}>
                 {invoice.meta.status === "paid" ? formatCurrency(paidAmount, c) : formatCurrency(totals.amountDue, c)}
@@ -591,7 +591,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
           <div style={{ marginTop: 18, fontSize: 34, fontWeight: 800, color: label, letterSpacing: 1 }}>INVOICE</div>
           <div style={{ fontSize: 13, color: accent, fontWeight: 600 }}>#{meta.invoiceNumber}</div>
           <div style={{ marginTop: 12, fontSize: 11, color: muted }}>
-            {invoice.meta.status === "paid" ? "Balance Paid" : "Balance Due"}
+            {invoice.meta.status === "paid" ? "Balance Due Paid" : "Balance Due"}
           </div>
           <div style={{ fontSize: 20, fontWeight: 800, color: label }}>
             {invoice.meta.status === "paid" ? formatCurrency(paidAmount, c) : formatCurrency(totals.amountDue, c)}

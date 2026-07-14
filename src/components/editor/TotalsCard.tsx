@@ -35,7 +35,7 @@ export function TotalsCard() {
         />
         {invoice.meta.status === "paid" ? (
           <Row
-            label="Balance Paid"
+            label="Balance Due Paid"
             value={formatCurrency(t.advancePaid > 0 ? t.advancePaid : t.grandTotal, c)}
             bold
             color={invoice.meta.primaryColor}
