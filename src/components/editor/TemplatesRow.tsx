@@ -1,5 +1,6 @@
-import { Check, Palette, Layout } from "lucide-react";
+import { Check, Palette, Layout, Type } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
+import type { FontScale } from "@/types/invoice";
 import { TEMPLATES } from "@/utils/templates";
 import type { TemplateStyle } from "@/types/invoice";
 
@@ -216,6 +217,39 @@ export function TemplatesRow() {
         >
           Reset colors
         </button>
+      </div>
+
+      {/* Font Size scale */}
+      <div>
+        <div className="mb-2 flex items-center gap-2">
+          <Type className="h-4 w-4 text-indigo-600" />
+          <span className="text-sm font-semibold text-slate-800">Font Size</span>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {([
+            { id: "small", label: "Small", cls: "text-[10px]" },
+            { id: "medium", label: "Medium", cls: "text-[12px]" },
+            { id: "big", label: "Big", cls: "text-[14px]" },
+            { id: "moreBig", label: "More Big", cls: "text-[16px]" },
+          ] as { id: FontScale; label: string; cls: string }[]).map((opt) => {
+            const active = (m.fontScale ?? "medium") === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => dispatch({ type: "PATCH_META", patch: { fontScale: opt.id } })}
+                className={`rounded-lg border px-2 py-2 text-center transition ${
+                  active
+                    ? "border-indigo-500 bg-indigo-50/40 ring-2 ring-indigo-200 text-indigo-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                }`}
+              >
+                <div className={`font-semibold ${opt.cls}`}>Aa</div>
+                <div className="mt-1 text-[10px] font-semibold tracking-wider">{opt.label.toUpperCase()}</div>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

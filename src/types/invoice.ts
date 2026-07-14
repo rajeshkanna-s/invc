@@ -33,6 +33,7 @@ export interface CustomColumn {
 }
 
 export type TemplateStyle = "standard" | "spreadsheet" | "continental" | "compact";
+export type FontScale = "small" | "medium" | "big" | "moreBig";
 
 export interface InvoiceMeta {
   invoiceNumber: string;
@@ -49,6 +50,7 @@ export interface InvoiceMeta {
   backgroundColor: string;
   labelColor: string;
   fontColor: string;
+  fontScale?: FontScale;
   showDueDate?: boolean;
   taxColumns?: "both" | "tax1" | "tax2" | "none";
   tax1Label?: string;

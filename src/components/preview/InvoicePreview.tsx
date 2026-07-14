@@ -28,6 +28,28 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
     return () => ro.disconnect();
   }, [invoice]);
 
+  // Font-size scaling: multiplies every inline px font-size so the whole
+  // invoice text can be small / medium / big / moreBig without altering layout width.
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    const scale =
+      meta.fontScale === "small" ? 0.85 :
+      meta.fontScale === "big" ? 1.15 :
+      meta.fontScale === "moreBig" ? 1.32 : 1;
+    const nodes = el.querySelectorAll<HTMLElement>("*");
+    nodes.forEach((node) => {
+      if (node.dataset.origFs === undefined) {
+        node.dataset.origFs = node.style.fontSize || "";
+      }
+      const base = node.dataset.origFs;
+      if (base && base.endsWith("px")) {
+        const n = parseFloat(base);
+        if (!Number.isNaN(n)) node.style.fontSize = `${n * scale}px`;
+      }
+    });
+  }, [invoice, meta.fontScale]);
+
   const style: CSSProperties = {
     width: 794,
     minHeight: 1123,
