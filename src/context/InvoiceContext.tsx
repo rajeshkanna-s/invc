@@ -109,9 +109,22 @@ export function InvoiceProvider({ children }: { children: ReactNode }) {
 
   useAutosave(DRAFT_KEY, invoice, 500);
 
+  // On first client mount, replace the deterministic placeholder invoice number
+  // (used for SSR) with a fresh unique year-month-time based number.
+  const bootRef = useRef(false);
+  useEffect(() => {
+    if (bootRef.current) return;
+    bootRef.current = true;
+    if (invoice.meta.invoiceNumber === "INV-2026-000001") {
+      dispatch({ type: "PATCH_META", patch: { invoiceNumber: newInvoiceNumber() } });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     import("@/utils/fonts").then((m) => m.loadGoogleFont(invoice.meta.fontFamily));
   }, [invoice.meta.fontFamily]);
+
 
   const value = useMemo(() => ({ invoice, dispatch }), [invoice]);
   return <InvoiceContext.Provider value={value}>{children}</InvoiceContext.Provider>;
