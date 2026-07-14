@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { Banknote, CheckCircle2, CreditCard, GripVertical, Landmark, Receipt, Smartphone, Wallet } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Banknote, Check, CheckCircle2, CreditCard, GripVertical, Landmark, Receipt, Save, Smartphone, Wallet } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
+import { lsGet, lsSet } from "@/hooks/useLocalStorage";
+import { SAVED_PAYMENT_KEY } from "@/utils/savedProfileKeys";
 import type { PaymentMethod } from "@/types/invoice";
 
 type MethodDef = { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }>; needsRef: boolean; refLabel: string };
@@ -16,14 +18,29 @@ const DEFAULT_METHODS: MethodDef[] = [
   { id: "other", label: "Other", icon: Wallet, needsRef: true, refLabel: "Reference" },
 ];
 
+const ORDER_KEY = "saved-payment-order-v1";
+
 export function PaymentSection() {
   const { invoice, dispatch } = useInvoice();
   const pay = invoice.payment ?? {};
-  const [methods, setMethods] = useState<MethodDef[]>(DEFAULT_METHODS);
+  const [methods, setMethods] = useState<MethodDef[]>(() => {
+    if (typeof window === "undefined") return DEFAULT_METHODS;
+    const order = lsGet<PaymentMethod[] | null>(ORDER_KEY, null);
+    if (!order?.length) return DEFAULT_METHODS;
+    const byId = new Map(DEFAULT_METHODS.map((m) => [m.id, m]));
+    const ordered = order.map((id) => byId.get(id)).filter(Boolean) as MethodDef[];
+    const missing = DEFAULT_METHODS.filter((m) => !order.includes(m.id));
+    return [...ordered, ...missing];
+  });
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [saved, setSaved] = useState(false);
 
   const selected = methods.find((m) => m.id === pay.method);
   const isPaid = invoice.meta.status === "paid";
+
+  useEffect(() => {
+    lsSet(ORDER_KEY, methods.map((m) => m.id));
+  }, [methods]);
 
   const setMethod = (id: PaymentMethod) => {
     dispatch({ type: "PATCH_PAYMENT", patch: { method: id } });
@@ -39,8 +56,27 @@ export function PaymentSection() {
     dispatch({ type: "PATCH_PAYMENT", patch: { method: undefined, reference: undefined, paidDate: undefined } });
   };
 
+  const onSaveDefaults = () => {
+    lsSet(SAVED_PAYMENT_KEY, { method: pay.method, reference: pay.reference });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1500);
+  };
+
   return (
-    <Card title="Payment">
+    <Card
+      title="Payment"
+      right={
+        <button
+          type="button"
+          onClick={onSaveDefaults}
+          title="Save preferred method & order as default"
+          className="inline-flex items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+        >
+          {saved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
+          {saved ? "Saved" : "Save as default"}
+        </button>
+      }
+    >
       <div className="mb-3 flex items-center justify-between">
         <div className="inline-flex items-center gap-2 text-sm text-slate-700">
           <CheckCircle2 className={`h-4 w-4 ${isPaid ? "text-emerald-600" : "text-slate-400"}`} />

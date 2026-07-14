@@ -114,8 +114,16 @@ export function InvoiceProvider({ children }: { children: ReactNode }) {
     // Prepopulate saved business / client profile if present
     const savedBiz = lsGet<Invoice["business"] | null>("saved-business-v1", null);
     const savedClient = lsGet<Invoice["client"] | null>("saved-client-v1", null);
+    const savedMeta = lsGet<Partial<Invoice["meta"]> | null>("saved-meta-v1", null);
+    const savedPayment = lsGet<Invoice["payment"] | null>("saved-payment-v1", null);
+    const savedNotes = lsGet<string | null>("saved-notes-v1", null);
     if (savedBiz) merged.business = { ...merged.business, ...savedBiz };
     if (savedClient) merged.client = { ...merged.client, ...savedClient };
+    // Only apply saved meta defaults on a fresh draft (no user edits yet)
+    const isFreshDraft = !stored || stored.meta?.invoiceNumber === def.meta.invoiceNumber;
+    if (savedMeta && isFreshDraft) merged.meta = { ...merged.meta, ...savedMeta };
+    if (savedPayment && isFreshDraft && !merged.payment?.method) merged.payment = { ...savedPayment };
+    if (savedNotes && isFreshDraft && !merged.notes) merged.notes = savedNotes;
     return merged;
   });
 
