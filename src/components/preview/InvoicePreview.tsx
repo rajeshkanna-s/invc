@@ -281,7 +281,7 @@ function useCommon(invoice: Invoice) {
   const font = invoice.meta.fontColor;
   const accent = invoice.meta.primaryColor;
   const muted = withAlpha(font, 0.6);
-  const paidAmount = totals.advancePaid > 0 ? totals.advancePaid : totals.grandTotal;
+  const paidAmount = totals.amountDue;
   return { totals, paidAmount, c, label, font, accent, muted };
 }
 
