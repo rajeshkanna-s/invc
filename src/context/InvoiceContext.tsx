@@ -23,6 +23,7 @@ type Action =
   | { type: "PATCH_PAYMENT"; patch: Partial<NonNullable<Invoice["payment"]>> }
   | { type: "APPLY_TAX_ALL"; tax1: number; tax2: number; enabled: boolean }
   | { type: "SET_TEMPLATE"; templateId: string; primaryColor: string }
+  | { type: "SET_CUSTOM_COLUMNS"; columns: CustomColumn[] | undefined }
   | { type: "RESET" };
 
 const touch = (inv: Invoice): Invoice => ({ ...inv, updatedAt: new Date().toISOString() });
