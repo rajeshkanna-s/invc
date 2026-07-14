@@ -28,6 +28,7 @@ function Shell() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const historyCount = useHistoryCount();
+  const savedItemsCount = useSavedItemsCount();
 
   const saveToHistory = () => {
     const list = lsGet<Invoice[]>(HISTORY_KEY, []);
