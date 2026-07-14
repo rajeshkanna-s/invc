@@ -94,7 +94,6 @@ function ItemCard({
   onPatch: (patch: Partial<SavedItem>) => void;
   onRemove: () => void;
 }) {
-  const [more, setMore] = useState(!!(item.hsn || item.notes));
   const total = (item.quantity || 0) * (item.unitPrice || 0);
 
   return (
@@ -117,16 +116,7 @@ function ItemCard({
 
       <div className="space-y-3">
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-600">Description</span>
-            <button
-              type="button"
-              onClick={() => setMore((v) => !v)}
-              className="text-xs font-medium text-indigo-600 hover:underline"
-            >
-              {more ? "− Less" : "+ More"}
-            </button>
-          </div>
+          <span className="mb-1.5 block text-xs font-medium text-slate-600">Description</span>
           <input
             value={item.description}
             maxLength={120}
@@ -160,27 +150,6 @@ function ItemCard({
           </div>
         </div>
       </div>
-
-      {more && (
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-slate-600">HSN / SAC</span>
-            <input
-              value={item.hsn ?? ""}
-              onChange={(e) => onPatch({ hsn: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-slate-600">Item Notes</span>
-            <input
-              value={item.notes ?? ""}
-              onChange={(e) => onPatch({ notes: e.target.value })}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-          </label>
-        </div>
-      )}
 
       <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-3">
         <div>
