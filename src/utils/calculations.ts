@@ -41,5 +41,7 @@ export function computeTotals(invoice: Invoice): Totals {
   }
   const discount = subtotal * ((invoice.meta.discountPercent || 0) / 100);
   const grandTotal = subtotal + tax - discount;
-  return { subtotal, tax, discount, grandTotal };
+  const advancePaid = Math.max(0, invoice.payment?.advancePaid || 0);
+  const amountDue = Math.max(0, grandTotal - advancePaid);
+  return { subtotal, tax, discount, grandTotal, advancePaid, amountDue };
 }
