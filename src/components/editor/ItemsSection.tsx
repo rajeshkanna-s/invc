@@ -71,7 +71,7 @@ export function ItemsSection() {
       <div className="space-y-3">
         {invoice.items.map((it, idx) => {
           const total = computeLine(it, invoice.taxInclusive).gross;
-          const more = openMoreMap[it.id] ?? false;
+          
           return (
             <div key={it.id} className="relative rounded-xl border border-slate-200 bg-slate-50/60 p-4">
               <div className="mb-3 flex items-center justify-between gap-2">
@@ -108,10 +108,7 @@ export function ItemsSection() {
 
               <div className="space-y-3">
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-600">Description</span>
-                    <MoreToggle id={it.id} open={more} />
-                  </div>
+                  <span className="mb-1.5 block text-xs font-medium text-slate-600">Description</span>
                   <input
                     value={it.description}
                     maxLength={120}
@@ -146,26 +143,6 @@ export function ItemsSection() {
                 </div>
               </div>
 
-              {more && (
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-600">HSN / SAC</span>
-                    <input
-                      value={it.hsn ?? ""}
-                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { hsn: e.target.value } })}
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs font-medium text-slate-600">Item Notes</span>
-                    <input
-                      value={it.notes ?? ""}
-                      onChange={(e) => dispatch({ type: "UPDATE_ITEM", id: it.id, patch: { notes: e.target.value } })}
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    />
-                  </label>
-                </div>
-              )}
 
               <div className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-3">
                 <div>
@@ -237,21 +214,3 @@ export function ItemsSection() {
   );
 }
 
-// Simple in-module map for "+More" toggle (survives re-renders via module state)
-const openMoreMap: Record<string, boolean> = {};
-
-function MoreToggle({ id, open }: { id: string; open: boolean }) {
-  const [, force] = useState(0);
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        openMoreMap[id] = !open;
-        force((v) => v + 1);
-      }}
-      className="text-xs font-medium text-indigo-600 hover:underline"
-    >
-      + More
-    </button>
-  );
-}
