@@ -348,6 +348,7 @@ function Standard({ invoice }: { invoice: Invoice }) {
 
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );
@@ -425,6 +426,7 @@ function Spreadsheet({ invoice }: { invoice: Invoice }) {
       </table>
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );
@@ -501,6 +503,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
       </table>
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );
@@ -560,6 +563,7 @@ function Compact({ invoice }: { invoice: Invoice }) {
       </table>
 
       <TotalsBlock invoice={invoice} />
+      <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
   );
