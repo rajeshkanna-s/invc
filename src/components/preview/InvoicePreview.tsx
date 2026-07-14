@@ -281,7 +281,8 @@ function useCommon(invoice: Invoice) {
   const font = invoice.meta.fontColor;
   const accent = invoice.meta.primaryColor;
   const muted = withAlpha(font, 0.6);
-  return { totals, c, label, font, accent, muted };
+  const paidAmount = totals.advancePaid > 0 ? totals.advancePaid : totals.grandTotal;
+  return { totals, paidAmount, c, label, font, accent, muted };
 }
 
 function withAlpha(hex: string, a: number) {
@@ -329,7 +330,7 @@ function TotalsBlock({ invoice, align = "right" }: { invoice: Invoice; align?: "
                 {invoice.meta.status === "paid" ? "Balance Paid:" : "Balance Due:"}
               </span>
               <span style={{ fontSize: 18, fontWeight: 800, color: accent }}>
-                {invoice.meta.status === "paid" ? formatCurrency(0, c) : formatCurrency(totals.amountDue, c)}
+                {invoice.meta.status === "paid" ? formatCurrency(paidAmount, c) : formatCurrency(totals.amountDue, c)}
               </span>
             </div>
           </>
@@ -589,8 +590,12 @@ function Continental({ invoice }: { invoice: Invoice }) {
           <div style={{ fontSize: 11, color: muted, whiteSpace: "pre-line", marginTop: 4 }}>{business.address}</div>
           <div style={{ marginTop: 18, fontSize: 34, fontWeight: 800, color: label, letterSpacing: 1 }}>INVOICE</div>
           <div style={{ fontSize: 13, color: accent, fontWeight: 600 }}>#{meta.invoiceNumber}</div>
-          <div style={{ marginTop: 12, fontSize: 11, color: muted }}>Balance Due</div>
-          <div style={{ fontSize: 20, fontWeight: 800, color: label }}>{formatCurrency(totals.grandTotal, c)}</div>
+          <div style={{ marginTop: 12, fontSize: 11, color: muted }}>
+            {invoice.meta.status === "paid" ? "Balance Paid" : "Balance Due"}
+          </div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: label }}>
+            {invoice.meta.status === "paid" ? formatCurrency(paidAmount, c) : formatCurrency(totals.amountDue, c)}
+          </div>
         </div>
         <div style={{ textAlign: "right" }}>
           {business.logoDataUrl && (
