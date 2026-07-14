@@ -1,13 +1,33 @@
-import { forwardRef, type CSSProperties, type ReactNode } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { computeLine, computeTotals } from "@/utils/calculations";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { formatDate } from "@/utils/dateFormat";
 import type { Invoice } from "@/types/invoice";
 
+// A4 aspect at 794px wide preview -> 1123px tall page
+const A4_PX_HEIGHT = 1123;
+
 export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview(_, ref) {
   const { invoice } = useInvoice();
   const { meta } = invoice;
+  const innerRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => innerRef.current as HTMLDivElement);
+
+  const [pageCount, setPageCount] = useState(1);
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    const measure = () => {
+      const h = el.scrollHeight;
+      setPageCount(Math.max(1, Math.ceil(h / A4_PX_HEIGHT)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [invoice]);
+
   const style: CSSProperties = {
     width: 794,
     minHeight: 1123,
@@ -35,14 +55,56 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
     }
   })();
 
+  const footerText = meta.footerText ?? "Thank you for your business!";
+  const showFooter = meta.showFooter ?? true;
+
   return (
-    <div ref={ref} id="invoice-print-root" style={style}>
-      {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
-      {body}
-      {(meta.showFooter ?? true) && <Footer color={meta.fontColor} text={meta.footerText ?? "Thank you for your business!"} />}
+    <div style={{ position: "relative", width: 794, margin: "0 auto" }}>
+      <div
+        ref={innerRef}
+        id="invoice-print-root"
+        style={style}
+        data-pdf-footer-text={footerText}
+        data-pdf-show-footer={String(showFooter)}
+      >
+        {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
+        {body}
+        {showFooter && <Footer color={meta.fontColor} text={footerText} pageCount={pageCount} />}
+      </div>
+
+      {/* Page break guides — visual only, not part of the exported PDF */}
+      {pageCount > 1 && (
+        <div className="print:hidden" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+          {Array.from({ length: pageCount - 1 }).map((_, i) => {
+            const top = (i + 1) * A4_PX_HEIGHT;
+            return (
+              <div key={i} style={{ position: "absolute", left: 0, right: 0, top }}>
+                <div style={{ borderTop: "2px dashed #94a3b8" }} />
+                <div
+                  style={{
+                    position: "absolute",
+                    right: 8,
+                    top: 4,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: "#475569",
+                    background: "#f1f5f9",
+                    padding: "2px 8px",
+                    borderRadius: 999,
+                    boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+                  }}
+                >
+                  Page {i + 2}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 });
+
 
 
 /* ---------------- Shared bits ---------------- */
