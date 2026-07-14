@@ -437,15 +437,15 @@ function Standard({ invoice }: { invoice: Invoice }) {
           <div style={{ fontSize: 15, fontWeight: 700, marginTop: 6, color: label }}>{client.name}</div>
           <div style={{ fontSize: 12, color: muted, whiteSpace: "pre-line", marginTop: 4 }}>{client.address}</div>
         </div>
-        <div style={{ textAlign: "right", fontSize: 12 }}>
-          <div style={{ marginBottom: 4 }}>
-            <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Issue Date</span>
-            <b style={{ color: font }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
+        <div style={{ textAlign: "right", fontSize: 12, minWidth: 220 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 24, marginBottom: 4 }}>
+            <span style={{ color: withAlpha(label, 0.6), whiteSpace: "nowrap" }}>Issue Date</span>
+            <b style={{ color: font, whiteSpace: "nowrap" }}>{formatDate(meta.issueDate, meta.dateFormat)}</b>
           </div>
           {meta.dueDate && (meta.showDueDate ?? true) && (
-            <div>
-              <span style={{ color: withAlpha(label, 0.6), marginRight: 6 }}>Due Date</span>
-              <b style={{ color: font }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 24 }}>
+              <span style={{ color: withAlpha(label, 0.6), whiteSpace: "nowrap" }}>Due Date</span>
+              <b style={{ color: font, whiteSpace: "nowrap" }}>{formatDate(meta.dueDate, meta.dateFormat)}</b>
             </div>
           )}
         </div>
