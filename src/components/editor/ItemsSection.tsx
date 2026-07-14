@@ -210,13 +210,29 @@ export function ItemsSection() {
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={() => dispatch({ type: "ADD_ITEM" })}
-        className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
-      >
-        <Plus className="h-4 w-4" /> Add Item
-      </button>
+      <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "ADD_ITEM" })}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+        >
+          <Plus className="h-4 w-4" /> Add Item
+        </button>
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100"
+        >
+          <Package className="h-4 w-4" /> Add from Saved
+        </button>
+      </div>
+
+      <SavedItemsPicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onAdd={addFromSaved}
+        currencySymbol={sym}
+      />
     </Card>
   );
 }
