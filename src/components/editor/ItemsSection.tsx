@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { Copy, Plus, Trash2, Zap } from "lucide-react";
+import { BookmarkPlus, Copy, Package, Plus, Trash2, Zap } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
 import { computeLine } from "@/utils/calculations";
 import { formatCurrency, currencyByCode } from "@/utils/currencyFormatter";
+import { SavedItemsPicker } from "./SavedItemsPicker";
+import { addSavedItemFromLine } from "@/utils/savedItems";
+import type { LineItem } from "@/types/invoice";
 
 const GST_PRESETS: { label: string; t1: number; t2: number; enabled: boolean }[] = [
   { label: "No Tax", t1: 0, t2: 0, enabled: false },
