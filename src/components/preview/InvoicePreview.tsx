@@ -605,7 +605,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
           <div style={{ fontWeight: 700, color: label, marginTop: 4 }}>{client.name}</div>
           <div style={{ color: muted, whiteSpace: "pre-line" }}>{client.address}</div>
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div style={{ minWidth: 240 }}>
           <MetaRow k="Invoice Date" v={formatDate(meta.issueDate, meta.dateFormat)} muted={muted} font={font} />
           {meta.dueDate && (meta.showDueDate ?? true) && <MetaRow k="Due Date" v={formatDate(meta.dueDate, meta.dateFormat)} muted={muted} font={font} />}
         </div>
