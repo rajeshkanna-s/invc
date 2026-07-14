@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BookmarkPlus, Package, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BookmarkPlus, Check, Package, Trash2 } from "lucide-react";
 import { loadSavedItems, persistSavedItems, removeSavedItem, type SavedItem } from "@/utils/savedItems";
 import { SAVED_ITEMS_EVENT } from "@/utils/savedProfileKeys";
 import { newId } from "@/utils/idGenerator";
@@ -50,7 +50,7 @@ export function SavedItemsTab() {
         <div>
           <h3 className="text-base font-semibold text-slate-900">Saved Items Library</h3>
           <p className="text-xs text-slate-500">
-            Reusable items with defaults for quantity, price and tax. Stored locally in your browser.
+            Reusable items with defaults for quantity, price and tax. Changes save automatically to your browser.
           </p>
         </div>
         <button
@@ -95,6 +95,20 @@ function ItemCard({
   onRemove: () => void;
 }) {
   const total = (item.quantity || 0) * (item.unitPrice || 0);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    setSavedFlash(true);
+    const t = setTimeout(() => setSavedFlash(false), 1200);
+    return () => clearTimeout(t);
+  }, [item.description, item.quantity, item.unitPrice, item.tax1Percent, item.tax2Percent, item.taxEnabled]);
+
+
+
 
   return (
     <div className="relative rounded-xl border border-slate-200 bg-slate-50/60 p-4">
@@ -102,7 +116,15 @@ function ItemCard({
         <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Item {index + 1}
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition ${
+              savedFlash ? "bg-emerald-50 text-emerald-700" : "text-slate-400"
+            }`}
+          >
+            <Check className="h-3.5 w-3.5" />
+            {savedFlash ? "Saved" : "Auto-saved"}
+          </span>
           <button
             type="button"
             title="Delete"
