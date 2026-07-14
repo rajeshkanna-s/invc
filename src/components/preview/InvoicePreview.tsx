@@ -626,6 +626,9 @@ function Continental({ invoice }: { invoice: Invoice }) {
         </div>
       </div>
 
+      {invoice.customColumns?.length ? (
+        <CustomTable invoice={invoice} variant="continental" />
+      ) : (
       <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 22, fontSize: 12, color: font }}>
         <thead>
           <tr style={{ background: label, color: invoice.meta.backgroundColor }}>
@@ -649,6 +652,7 @@ function Continental({ invoice }: { invoice: Invoice }) {
           })}
         </tbody>
       </table>
+      )}
 
       <TotalsBlock invoice={invoice} />
       <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
