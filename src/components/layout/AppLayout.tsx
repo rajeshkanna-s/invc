@@ -114,7 +114,7 @@ function Shell() {
       </header>
 
       {/* Body */}
-      <div className="mx-auto grid max-w-[1600px] gap-6 px-4 lg:px-8 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,860px)]">
+      <div className="mx-auto grid w-full max-w-[1800px] gap-6 px-4 py-6 pl-4 lg:pl-16 xl:pl-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,900px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,940px)]">
         <div className="min-w-0">
           {tab === "editor" && <EditorTab />}
           {tab === "bulk" && <BulkUploadTab />}
@@ -123,11 +123,12 @@ function Shell() {
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-[132px] lg:h-[calc(100vh-152px)] lg:overflow-y-auto print:h-auto print:overflow-visible">
-          <div className="mx-auto w-full max-w-[820px]">
+          <div className="mx-auto w-full max-w-[900px]">
             <InvoicePreview ref={previewRef} />
           </div>
         </div>
       </div>
+
     </div>
   );
 }

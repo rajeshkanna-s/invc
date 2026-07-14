@@ -49,11 +49,11 @@ export function EditorTab() {
   };
 
   return (
-    <div className="flex gap-3">
-      {/* Sticky icon rail */}
+    <>
+      {/* Fixed icon rail pinned to the far-left edge of the viewport */}
       <nav
         aria-label="Editor sections"
-        className="sticky top-[140px] hidden h-fit shrink-0 flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm sm:flex print:hidden"
+        className="fixed left-2 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-md lg:flex print:hidden"
       >
         {SECTIONS.map((s) => {
           const Icon = s.icon;
@@ -80,13 +80,14 @@ export function EditorTab() {
         })}
       </nav>
 
-      <div className="min-w-0 flex-1 space-y-4">
+      <div className="space-y-4">
         {SECTIONS.map(({ id, Component }) => (
           <div key={id} id={id} className="scroll-mt-32">
             <Component />
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 }
+
