@@ -58,6 +58,7 @@ export interface PaymentDetails {
   method?: PaymentMethod;
   reference?: string;
   paidDate?: string;
+  advancePaid?: number;
   seal?: {
     enabled: boolean;
     x: number;
