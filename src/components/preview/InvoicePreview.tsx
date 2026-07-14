@@ -131,9 +131,10 @@ function DraftWatermark({ color }: { color: string }) {
   );
 }
 
-function Footer({ color, text }: { color: string; text: string }) {
+function Footer({ color, text, pageCount }: { color: string; text: string; pageCount: number }) {
   return (
     <div
+      data-pdf-footer
       style={{
         position: "absolute",
         left: 56,
@@ -149,10 +150,11 @@ function Footer({ color, text }: { color: string; text: string }) {
       }}
     >
       <span>{text}</span>
-      <span>Page 1 of 1</span>
+      <span>Page {pageCount} of {pageCount}</span>
     </div>
   );
 }
+
 
 
 function useCommon(invoice: Invoice) {
