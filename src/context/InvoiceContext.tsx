@@ -73,6 +73,8 @@ function reducer(state: Invoice, action: Action): Invoice {
       items.splice(to, 0, moved);
       return touch({ ...state, items });
     }
+    case "PATCH_PAYMENT":
+      return touch({ ...state, payment: { ...(state.payment ?? {}), ...action.patch } });
     case "APPLY_TAX_ALL":
       return touch({
         ...state,
