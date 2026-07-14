@@ -216,7 +216,7 @@ function Row({ l, v, lc, vc }: { l: string; v: string; lc: string; vc: string })
 function NotesBlock({ notes, labelColor, fontColor }: { notes: string; labelColor: string; fontColor: string }) {
   if (!notes) return null;
   return (
-    <div style={{ marginTop: 40 }}>
+    <div data-pdf-block="notes" style={{ marginTop: 40 }}>
       <div style={{ fontSize: 10, color: withAlpha(labelColor, 0.6), letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>
         Notes:
       </div>
