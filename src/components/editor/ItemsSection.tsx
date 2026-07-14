@@ -19,18 +19,7 @@ export function ItemsSection() {
   const sym = currencyByCode(invoice.meta.currency).symbol;
 
   return (
-    <Card
-      title="Items / Services"
-      right={
-        <button
-          type="button"
-          onClick={() => dispatch({ type: "ADD_ITEM" })}
-          className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
-        >
-          <Plus className="h-3.5 w-3.5" /> Add Item
-        </button>
-      }
-    >
+    <Card title="Items / Services">
       <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
         <div className="mb-2 flex items-center justify-between">
           <div className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-800">
