@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookmarkPlus, Copy, Package, Plus, Trash2, Zap } from "lucide-react";
+import { BookmarkPlus, Copy, GripVertical, Package, Plus, Trash2, Zap } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
 import { computeLine } from "@/utils/calculations";
