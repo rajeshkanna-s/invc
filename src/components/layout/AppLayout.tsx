@@ -102,6 +102,13 @@ function Shell() {
               label="History"
               badge={historyCount}
             />
+            <TabBtn
+              active={tab === "items"}
+              onClick={() => setTab("items")}
+              icon={<Package className="h-4 w-4" />}
+              label="Items"
+              badge={savedItemsCount}
+            />
           </div>
         </div>
       </header>
