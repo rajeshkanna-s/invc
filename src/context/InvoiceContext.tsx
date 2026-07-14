@@ -129,15 +129,14 @@ export function InvoiceProvider({ children }: { children: ReactNode }) {
 
   useAutosave(DRAFT_KEY, invoice, 500);
 
-  // On first client mount, replace the deterministic placeholder invoice number
-  // (used for SSR) with a fresh unique year-month-time based number.
+  // On every fresh client mount, regenerate a unique invoice number so each
+  // reload starts from a new number. The user can still edit it manually.
   const bootRef = useRef(false);
   useEffect(() => {
     if (bootRef.current) return;
     bootRef.current = true;
-    if (invoice.meta.invoiceNumber === "INV-2026-000001") {
-      dispatch({ type: "PATCH_META", patch: { invoiceNumber: newInvoiceNumber() } });
-    }
+    const prefix = invoice.meta.invoiceNumberPrefix ?? "INV";
+    dispatch({ type: "PATCH_META", patch: { invoiceNumber: newInvoiceNumber(prefix) } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
