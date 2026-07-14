@@ -4,9 +4,50 @@ import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import { SAVED_PAYMENT_KEY } from "@/utils/savedProfileKeys";
-import type { PaymentMethod } from "@/types/invoice";
+import type { PaymentMethod, SealStyle } from "@/types/invoice";
 
 type MethodDef = { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }>; needsRef: boolean; refLabel: string };
+
+const SEAL_PRESET_COLORS = ["#059669", "#dc2626", "#2563eb", "#7c3aed", "#0f172a", "#ea580c"];
+
+type SealPreviewProps = { color: string };
+const SEAL_STYLES: { id: SealStyle; label: string; preview: React.FC<SealPreviewProps> }[] = [
+  {
+    id: "classic",
+    label: "Classic",
+    preview: ({ color }) => (
+      <div style={{ border: `2px double ${color}`, color, fontWeight: 900, fontSize: 9, letterSpacing: 1, padding: "3px 5px", borderRadius: 2 }}>PAID</div>
+    ),
+  },
+  {
+    id: "rounded",
+    label: "Rounded",
+    preview: ({ color }) => (
+      <div style={{ border: `1.5px solid ${color}`, color, fontWeight: 900, fontSize: 9, letterSpacing: 1, padding: "3px 7px", borderRadius: 999 }}>PAID</div>
+    ),
+  },
+  {
+    id: "round",
+    label: "Round",
+    preview: ({ color }) => (
+      <div style={{ width: 30, height: 30, border: `2px solid ${color}`, color, fontWeight: 900, fontSize: 8, letterSpacing: 1, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>PAID</div>
+    ),
+  },
+  {
+    id: "badge",
+    label: "Badge",
+    preview: ({ color }) => (
+      <div style={{ width: 30, height: 30, border: `1.5px solid ${color}`, boxShadow: `inset 0 0 0 3px #fff, inset 0 0 0 4px ${color}`, color, fontWeight: 900, fontSize: 7, letterSpacing: 0.5, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>PAID</div>
+    ),
+  },
+  {
+    id: "ribbon",
+    label: "Ribbon",
+    preview: ({ color }) => (
+      <div style={{ background: color, color: "#fff", fontWeight: 900, fontSize: 9, letterSpacing: 1, padding: "3px 8px" }}>PAID</div>
+    ),
+  },
+];
 
 const DEFAULT_METHODS: MethodDef[] = [
   { id: "cash", label: "Cash", icon: Banknote, needsRef: false, refLabel: "" },
