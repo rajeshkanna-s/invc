@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Banknote, Check, CheckCircle2, CreditCard, GripVertical, Landmark, Receipt, Save, Smartphone, Wallet } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
-import { Card } from "./inputs";
+import { Card, Select } from "./inputs";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import { SAVED_PAYMENT_KEY } from "@/utils/savedProfileKeys";
-import type { PaymentMethod, SealStyle } from "@/types/invoice";
+import type { PaymentMethod, SealStyle, InvoiceStatus } from "@/types/invoice";
+
+const STATUSES: InvoiceStatus[] = ["draft", "sent", "paid", "overdue"];
 
 type MethodDef = { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }>; needsRef: boolean; refLabel: string };
 
@@ -118,6 +120,16 @@ export function PaymentSection() {
         </button>
       }
     >
+      <div className="mb-3 grid gap-3 sm:grid-cols-2">
+        <Select label="Status" value={invoice.meta.status} onChange={(v) => dispatch({ type: "PATCH_META", patch: { status: v as InvoiceStatus } })}>
+          {STATUSES.map((s) => (
+            <option key={s} value={s} className="capitalize">
+              {s.charAt(0).toUpperCase() + s.slice(1)}
+            </option>
+          ))}
+        </Select>
+      </div>
+
       <div className="mb-3 flex items-center justify-between">
         <div className="inline-flex items-center gap-2 text-sm text-slate-700">
           <CheckCircle2 className={`h-4 w-4 ${isPaid ? "text-emerald-600" : "text-slate-400"}`} />
