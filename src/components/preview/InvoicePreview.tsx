@@ -690,6 +690,9 @@ function Compact({ invoice }: { invoice: Invoice }) {
         <div style={{ color: muted, whiteSpace: "pre-line" }}>{client.address}</div>
       </div>
 
+      {invoice.customColumns?.length ? (
+        <CustomTable invoice={invoice} variant="compact" />
+      ) : (
       <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 16, fontSize: 12, color: font }}>
         <thead>
           <tr style={{ background: withAlpha(accent, 0.08), color: label }}>
@@ -713,10 +716,71 @@ function Compact({ invoice }: { invoice: Invoice }) {
           })}
         </tbody>
       </table>
+      )}
 
       <TotalsBlock invoice={invoice} />
       <PaymentBlock invoice={invoice} labelColor={label} fontColor={font} />
       <NotesBlock notes={notes} labelColor={label} fontColor={font} />
     </>
+  );
+}
+
+/* ---------------- CUSTOM COLUMNS TABLE ---------------- */
+
+function CustomTable({ invoice, variant }: { invoice: Invoice; variant: "standard" | "spreadsheet" | "continental" | "compact" }) {
+  const { c, label, font, accent } = useCommon(invoice);
+  const cols = invoice.customColumns ?? [];
+  const bordered = variant === "spreadsheet";
+  const border = `1px solid ${withAlpha(font, 0.25)}`;
+  const cell: CSSProperties = bordered
+    ? { border, padding: "8px 10px", fontSize: 12 }
+    : { padding: "12px", fontSize: 12 };
+  const headBg =
+    variant === "continental"
+      ? label
+      : variant === "spreadsheet"
+        ? withAlpha(accent, 0.1)
+        : withAlpha(accent, 0.08);
+  const headColor = variant === "continental" ? invoice.meta.backgroundColor : label;
+
+  return (
+    <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 20, fontSize: 12, color: font }}>
+      <thead>
+        <tr style={{ background: headBg, color: headColor }}>
+          <th style={{ ...cell, textAlign: "left", fontWeight: 600 }}>Description</th>
+          {cols.map((col) => (
+            <th key={col.id} style={{ ...cell, textAlign: "center", fontWeight: 600 }}>
+              {col.name}
+            </th>
+          ))}
+          <th style={{ ...cell, textAlign: "right", fontWeight: 600 }}>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {invoice.items.map((it) => {
+          const g = computeLine(it, invoice.taxInclusive, invoice.customColumns).gross;
+          return (
+            <tr data-pdf-row key={it.id} style={bordered ? undefined : { borderBottom: `1px solid ${withAlpha(font, 0.1)}` }}>
+              <td style={{ ...cell, textAlign: "left", color: accent, fontWeight: 600 }}>{it.description || "—"}</td>
+              {cols.map((col) => {
+                const raw = it.customValues?.[col.id];
+                const display =
+                  raw === undefined || raw === ""
+                    ? "—"
+                    : col.type === "number"
+                      ? String(Number(raw) || 0)
+                      : String(raw);
+                return (
+                  <td key={col.id} style={{ ...cell, textAlign: "center" }}>
+                    {display}
+                  </td>
+                );
+              })}
+              <td style={{ ...cell, textAlign: "right", fontWeight: 700 }}>{formatCurrency(g, c)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
