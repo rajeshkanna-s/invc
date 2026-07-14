@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
-import type { Invoice, LineItem } from "@/types/invoice";
+import type { CustomColumn, Invoice, LineItem } from "@/types/invoice";
 import { createDefaultInvoice } from "@/data/defaultInvoice";
 import { newId, newInvoiceNumber } from "@/utils/idGenerator";
 import { lsGet } from "@/hooks/useLocalStorage";
@@ -23,6 +23,7 @@ type Action =
   | { type: "PATCH_PAYMENT"; patch: Partial<NonNullable<Invoice["payment"]>> }
   | { type: "APPLY_TAX_ALL"; tax1: number; tax2: number; enabled: boolean }
   | { type: "SET_TEMPLATE"; templateId: string; primaryColor: string }
+  | { type: "SET_CUSTOM_COLUMNS"; columns: CustomColumn[] | undefined }
   | { type: "RESET" };
 
 const touch = (inv: Invoice): Invoice => ({ ...inv, updatedAt: new Date().toISOString() });
@@ -91,6 +92,8 @@ function reducer(state: Invoice, action: Action): Invoice {
         templateId: action.templateId,
         meta: { ...state.meta, primaryColor: action.primaryColor },
       });
+    case "SET_CUSTOM_COLUMNS":
+      return touch({ ...state, customColumns: action.columns && action.columns.length ? action.columns : undefined });
     case "RESET":
       return createDefaultInvoice();
     default:
