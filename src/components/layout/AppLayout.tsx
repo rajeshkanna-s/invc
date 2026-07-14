@@ -1,15 +1,16 @@
 import { useRef, useState } from "react";
-import { Download, FileText, History, Printer, Save, Upload } from "lucide-react";
+import { Download, FileText, History, Package, Printer, Save, Upload } from "lucide-react";
 import { HISTORY_KEY, InvoiceProvider, useInvoice } from "@/context/InvoiceContext";
 import { EditorTab } from "@/components/editor/EditorTab";
 import { BulkUploadTab } from "@/components/editor/BulkUploadTab";
 import { HistoryTab, useHistoryCount } from "@/components/editor/HistoryTab";
+import { SavedItemsTab, useSavedItemsCount } from "@/components/editor/SavedItemsTab";
 import { InvoicePreview } from "@/components/preview/InvoicePreview";
 import { useExportPdf } from "@/hooks/useExportPdf";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import type { Invoice } from "@/types/invoice";
 
-type Tab = "editor" | "bulk" | "history";
+type Tab = "editor" | "bulk" | "history" | "items";
 
 export function AppLayout() {
   return (
@@ -27,6 +28,7 @@ function Shell() {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const historyCount = useHistoryCount();
+  const savedItemsCount = useSavedItemsCount();
 
   const saveToHistory = () => {
     const list = lsGet<Invoice[]>(HISTORY_KEY, []);
@@ -100,6 +102,13 @@ function Shell() {
               label="History"
               badge={historyCount}
             />
+            <TabBtn
+              active={tab === "items"}
+              onClick={() => setTab("items")}
+              icon={<Package className="h-4 w-4" />}
+              label="Items"
+              badge={savedItemsCount}
+            />
           </div>
         </div>
       </header>
@@ -110,6 +119,7 @@ function Shell() {
           {tab === "editor" && <EditorTab />}
           {tab === "bulk" && <BulkUploadTab />}
           {tab === "history" && <HistoryTab onOpen={() => setTab("editor")} />}
+          {tab === "items" && <SavedItemsTab />}
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-[132px] lg:h-[calc(100vh-152px)] lg:overflow-y-auto print:h-auto print:overflow-visible">

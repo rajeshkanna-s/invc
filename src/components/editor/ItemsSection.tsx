@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { Copy, Plus, Trash2, Zap } from "lucide-react";
+import { BookmarkPlus, Copy, Package, Plus, Trash2, Zap } from "lucide-react";
 import { useInvoice } from "@/context/InvoiceContext";
 import { Card } from "./inputs";
 import { computeLine } from "@/utils/calculations";
 import { formatCurrency, currencyByCode } from "@/utils/currencyFormatter";
+import { SavedItemsPicker } from "./SavedItemsPicker";
+import { addSavedItemFromLine } from "@/utils/savedItems";
+import type { LineItem } from "@/types/invoice";
 
 const GST_PRESETS: { label: string; t1: number; t2: number; enabled: boolean }[] = [
   { label: "No Tax", t1: 0, t2: 0, enabled: false },
@@ -17,6 +20,18 @@ const GST_PRESETS: { label: string; t1: number; t2: number; enabled: boolean }[]
 export function ItemsSection() {
   const { invoice, dispatch } = useInvoice();
   const sym = currencyByCode(invoice.meta.currency).symbol;
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [justSavedId, setJustSavedId] = useState<string | null>(null);
+
+  const addFromSaved = (patches: Partial<LineItem>[]) => {
+    patches.forEach((p) => dispatch({ type: "ADD_ITEM", item: p }));
+  };
+
+  const saveToLibrary = (it: LineItem) => {
+    addSavedItemFromLine(it);
+    setJustSavedId(it.id);
+    setTimeout(() => setJustSavedId((cur) => (cur === it.id ? null : cur)), 1500);
+  };
 
   return (
     <Card title="Items / Services">
@@ -64,6 +79,14 @@ export function ItemsSection() {
                   Item {idx + 1}
                 </span>
                 <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    title={justSavedId === it.id ? "Saved to library" : "Save to library"}
+                    onClick={() => saveToLibrary(it)}
+                    className={`rounded-md p-1.5 ${justSavedId === it.id ? "text-emerald-600 bg-emerald-50" : "text-slate-500 hover:bg-slate-200"}`}
+                  >
+                    <BookmarkPlus className="h-4 w-4" />
+                  </button>
                   <button
                     type="button"
                     title="Duplicate"
@@ -187,13 +210,29 @@ export function ItemsSection() {
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={() => dispatch({ type: "ADD_ITEM" })}
-        className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
-      >
-        <Plus className="h-4 w-4" /> Add Item
-      </button>
+      <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "ADD_ITEM" })}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+        >
+          <Plus className="h-4 w-4" /> Add Item
+        </button>
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100"
+        >
+          <Package className="h-4 w-4" /> Add from Saved
+        </button>
+      </div>
+
+      <SavedItemsPicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onAdd={addFromSaved}
+        currencySymbol={sym}
+      />
     </Card>
   );
 }
