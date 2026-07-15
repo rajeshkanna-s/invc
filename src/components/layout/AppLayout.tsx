@@ -21,7 +21,7 @@ export function AppLayout() {
 }
 
 function Shell() {
-  const { invoice } = useInvoice();
+  const { invoice, dispatch } = useInvoice();
   const previewRef = useRef<HTMLDivElement>(null);
   const exportPdf = useExportPdf();
   const [tab, setTab] = useState<Tab>("editor");
