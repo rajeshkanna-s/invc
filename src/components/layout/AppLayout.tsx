@@ -224,3 +224,18 @@ function TabBtn({
     </button>
   );
 }
+
+function StatusBadge({ status, isOverdue }: { status: InvoiceStatus; isOverdue: boolean }) {
+  const label = isOverdue ? "Overdue" : status.charAt(0).toUpperCase() + status.slice(1);
+  const styles = {
+    draft: "bg-slate-100 text-slate-600",
+    sent: "bg-blue-100 text-blue-700",
+    paid: "bg-emerald-100 text-emerald-700",
+    overdue: "bg-rose-100 text-rose-700",
+  };
+  return (
+    <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${styles[isOverdue ? "overdue" : status]}`}>
+      {label}
+    </span>
+  );
+}
