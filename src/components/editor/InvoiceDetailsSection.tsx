@@ -6,9 +6,9 @@ import { CURRENCIES } from "@/utils/currencyFormatter";
 import { DATE_FORMAT_OPTIONS } from "@/utils/dateFormat";
 import type { DateFormat } from "@/types/invoice";
 import { FONTS } from "@/utils/fonts";
-import { lsSet } from "@/hooks/useLocalStorage";
-import { SAVED_META_KEY } from "@/utils/savedProfileKeys";
-import { newInvoiceNumber } from "@/utils/idGenerator";
+import { lsGet, lsSet } from "@/hooks/useLocalStorage";
+import { SAVED_COUNTER_KEY, SAVED_META_KEY } from "@/utils/savedProfileKeys";
+import { newInvoiceNumber, newSequentialInvoiceNumber } from "@/utils/idGenerator";
 
 
 const FONT_LIST = ["Arial", "Helvetica", "Times New Roman", "Georgia", "Courier New", ...FONTS.map((f) => f.family)];
