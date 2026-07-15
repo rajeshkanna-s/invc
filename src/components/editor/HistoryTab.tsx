@@ -85,13 +85,13 @@ export function HistoryTab({ onOpen }: { onOpen?: () => void }) {
             );
           })}
         </div>
-        {list.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            No saved invoices yet. Use the “Save” button in the header to add one.
+            {list.length === 0 ? "No saved invoices yet. Use the “Save” button in the header to add one." : "No invoices match the selected filter."}
           </div>
         ) : (
           <ul className="divide-y divide-slate-100">
-            {list.map((inv) => {
+            {filtered.map((inv) => {
               const t = computeTotals(inv);
               return (
                 <li key={inv.id} className="flex items-center justify-between gap-3 py-3">
