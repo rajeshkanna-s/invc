@@ -49,6 +49,12 @@ export function HistoryTab({ onOpen }: { onOpen?: () => void }) {
 
   const remove = (id: string) => persist(list.filter((i) => i.id !== id));
 
+  const filtered = useMemo(() => {
+    if (filter === "all") return list;
+    if (filter === "overdue") return list.filter((inv) => isInvoiceOverdue(inv));
+    return list.filter((inv) => inv.meta.status === filter);
+  }, [list, filter]);
+
   return (
     <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-5 py-4">
@@ -56,6 +62,29 @@ export function HistoryTab({ onOpen }: { onOpen?: () => void }) {
         <p className="text-xs text-slate-500">Saved invoices are stored locally in your browser.</p>
       </div>
       <div className="p-5">
+        <div className="mb-4 flex flex-wrap gap-2">
+          {FILTERS.map((f) => {
+            const active = filter === f.id;
+            const count = f.id === "all" ? list.length : f.id === "overdue" ? list.filter(isInvoiceOverdue).length : list.filter((i) => i.meta.status === f.id).length;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilter(f.id)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                  active
+                    ? "border-indigo-400 bg-indigo-50 text-indigo-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {f.label}
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500"}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         {list.length === 0 ? (
           <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
             No saved invoices yet. Use the “Save” button in the header to add one.
