@@ -92,10 +92,12 @@ export function InvoiceDetailsSection() {
         <div>
           <span className="mb-1.5 block text-xs font-medium text-slate-600">Next Number</span>
           <div className="flex gap-1.5">
-            <NumberField
-              value={m.invoiceNumberCounter ?? 1}
+            <input
+              type="number"
               min={1}
-              onChange={(v) => patch({ invoiceNumberCounter: Math.max(1, Math.floor(v)) })}
+              value={m.invoiceNumberCounter ?? 1}
+              onChange={(e) => patch({ invoiceNumberCounter: Math.max(1, Math.floor(parseFloat(e.target.value) || 1)) })}
+              className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
             <button
               type="button"
