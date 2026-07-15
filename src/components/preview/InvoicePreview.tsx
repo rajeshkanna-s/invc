@@ -273,6 +273,29 @@ function DraftWatermark({ color }: { color: string }) {
   );
 }
 
+function OverdueWatermark({ color }: { color: string }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%) rotate(-24deg)",
+        fontSize: 120,
+        fontWeight: 900,
+        letterSpacing: 8,
+        color: "#dc2626",
+        opacity: 0.08,
+        pointerEvents: "none",
+        whiteSpace: "nowrap",
+        zIndex: 1,
+      }}
+    >
+      OVERDUE
+    </div>
+  );
+}
+
 function Footer({ color, text, pageCount }: { color: string; text: string; pageCount: number }) {
   return (
     <div
