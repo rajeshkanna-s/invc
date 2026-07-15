@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import type { CustomColumn, Invoice, LineItem } from "@/types/invoice";
 import { createDefaultInvoice } from "@/data/defaultInvoice";
-import { newId, newInvoiceNumber } from "@/utils/idGenerator";
-import { lsGet } from "@/hooks/useLocalStorage";
+import { newId, newSequentialInvoiceNumber } from "@/utils/idGenerator";
+import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import { useAutosave } from "@/hooks/useAutosave";
+import { SAVED_COUNTER_KEY } from "@/utils/savedProfileKeys";
 
 
 const DRAFT_KEY = "invoice-draft-v2";
