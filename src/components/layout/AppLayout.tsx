@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Download, FileText, History, Package, Printer, Save, Upload } from "lucide-react";
+import { Download, FileText, History, Package, Printer, Save, Send, Upload } from "lucide-react";
 import { HISTORY_KEY, InvoiceProvider, useInvoice } from "@/context/InvoiceContext";
 import { EditorTab } from "@/components/editor/EditorTab";
 import { BulkUploadTab } from "@/components/editor/BulkUploadTab";
@@ -8,7 +8,7 @@ import { SavedItemsTab, useSavedItemsCount } from "@/components/editor/SavedItem
 import { InvoicePreview } from "@/components/preview/InvoicePreview";
 import { useExportPdf } from "@/hooks/useExportPdf";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
-import type { Invoice } from "@/types/invoice";
+import type { Invoice, InvoiceStatus } from "@/types/invoice";
 
 type Tab = "editor" | "bulk" | "history" | "items";
 
