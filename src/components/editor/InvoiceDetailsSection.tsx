@@ -6,9 +6,9 @@ import { CURRENCIES } from "@/utils/currencyFormatter";
 import { DATE_FORMAT_OPTIONS } from "@/utils/dateFormat";
 import type { DateFormat } from "@/types/invoice";
 import { FONTS } from "@/utils/fonts";
-import { lsSet } from "@/hooks/useLocalStorage";
-import { SAVED_META_KEY } from "@/utils/savedProfileKeys";
-import { newInvoiceNumber } from "@/utils/idGenerator";
+import { lsGet, lsSet } from "@/hooks/useLocalStorage";
+import { SAVED_COUNTER_KEY, SAVED_META_KEY } from "@/utils/savedProfileKeys";
+import { newInvoiceNumber, newSequentialInvoiceNumber } from "@/utils/idGenerator";
 
 
 const FONT_LIST = ["Arial", "Helvetica", "Times New Roman", "Georgia", "Courier New", ...FONTS.map((f) => f.family)];
@@ -24,15 +24,19 @@ export function InvoiceDetailsSection() {
     const {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label, invoiceNumberPrefix,
+      tax1Label, tax2Label, invoiceNumberPrefix, invoiceNumberSuffix,
       showFooter, footerText, discountPercent,
     } = m;
     lsSet(SAVED_META_KEY, {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label, invoiceNumberPrefix,
+      tax1Label, tax2Label, invoiceNumberPrefix, invoiceNumberSuffix,
       showFooter, footerText, discountPercent,
     });
+    // Persist the next counter in case user edits it manually
+    if (m.invoiceNumberCounter != null) {
+      lsSet(SAVED_COUNTER_KEY, m.invoiceNumberCounter);
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
   };
@@ -53,30 +57,70 @@ export function InvoiceDetailsSection() {
       }
     >
       <div className="grid grid-cols-2 gap-4">
-        <div>
+        <div className="sm:col-span-2">
           <span className="mb-1.5 block text-xs font-medium text-slate-600">Invoice Number</span>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <input
               value={m.invoiceNumberPrefix ?? "INV"}
               onChange={(e) => patch({ invoiceNumberPrefix: e.target.value })}
               placeholder="INV"
               title="Prefix"
-              className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-mono text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-mono text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
             <input
               value={m.invoiceNumber}
               onChange={(e) => patch({ invoiceNumber: e.target.value })}
               className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
+            <input
+              value={m.invoiceNumberSuffix ?? ""}
+              onChange={(e) => patch({ invoiceNumberSuffix: e.target.value })}
+              placeholder="Suffix"
+              title="Suffix"
+              className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-mono text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            />
             <button
               type="button"
               onClick={() => patch({ invoiceNumber: newInvoiceNumber(m.invoiceNumberPrefix ?? "INV") })}
-              title="Generate new unique number"
+              title="Generate random unique number"
               className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
           </div>
+        </div>
+        <div>
+          <span className="mb-1.5 block text-xs font-medium text-slate-600">Next Number</span>
+          <div className="flex gap-1.5">
+            <input
+              type="number"
+              min={1}
+              value={m.invoiceNumberCounter ?? 1}
+              onChange={(e) => patch({ invoiceNumberCounter: Math.max(1, Math.floor(parseFloat(e.target.value) || 1)) })}
+              className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const savedCounter = lsGet<number | null>(SAVED_COUNTER_KEY, null);
+                const counter = savedCounter ?? (m.invoiceNumberCounter || 1);
+                const { number, next } = newSequentialInvoiceNumber(
+                  m.invoiceNumberPrefix ?? "INV",
+                  m.invoiceNumberSuffix ?? "",
+                  counter
+                );
+                lsSet(SAVED_COUNTER_KEY, next);
+                patch({ invoiceNumber: number, invoiceNumberCounter: next });
+              }}
+              title="Use next sequential number"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600"
+            >
+              Next
+            </button>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Counter is saved to your browser for the next invoice.
+          </p>
         </div>
         <Field label="Issue Date" type="date" value={m.issueDate} onChange={(v) => patch({ issueDate: v })} />
         {(m.showDueDate ?? true) ? (
@@ -231,6 +275,20 @@ function computeDue(issueDate: string, preset: DuePreset): string {
   return issueDate;
 }
 
+function daysFromNow(iso: string): { days: number; text: string; tone: "neutral" | "warn" | "danger" } {
+  if (!iso) return { days: 0, text: "", tone: "neutral" };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const [y, m, d] = iso.split("-").map(Number);
+  const target = new Date(y, (m || 1) - 1, d || 1);
+  target.setHours(0, 0, 0, 0);
+  const diff = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  if (diff < 0) return { days: diff, text: `Overdue by ${Math.abs(diff)} day${Math.abs(diff) === 1 ? "" : "s"}`, tone: "danger" };
+  if (diff === 0) return { days: diff, text: "Due today", tone: "warn" };
+  if (diff <= 7) return { days: diff, text: `Due in ${diff} day${diff === 1 ? "" : "s"}`, tone: "warn" };
+  return { days: diff, text: `Due in ${diff} days`, tone: "neutral" };
+}
+
 function DueDateField({
   issueDate,
   dueDate,
@@ -240,6 +298,8 @@ function DueDateField({
   dueDate: string;
   onChange: (v: string) => void;
 }) {
+  const { days, text, tone } = daysFromNow(dueDate);
+  const toneClass = tone === "danger" ? "text-rose-600" : tone === "warn" ? "text-amber-600" : "text-slate-500";
   return (
     <div>
       <span className="mb-1.5 block text-xs font-medium text-slate-600">Due Date</span>
@@ -266,6 +326,7 @@ function DueDateField({
           className="w-1/2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
         />
       </div>
+      {text && <p className={`mt-1 text-[11px] ${toneClass}`}>{text}</p>}
     </div>
   );
 }

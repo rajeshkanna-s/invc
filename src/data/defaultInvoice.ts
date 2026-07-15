@@ -16,6 +16,9 @@ export function createDefaultInvoice(): Invoice {
     },
     meta: {
       invoiceNumber: "INV-2026-000001",
+      invoiceNumberPrefix: "INV",
+      invoiceNumberSuffix: "",
+      invoiceNumberCounter: 1,
       status: "draft",
       issueDate: "2026-07-13",
       dueDate: "2026-08-12",
@@ -34,7 +37,6 @@ export function createDefaultInvoice(): Invoice {
       tax2Label: "CGST",
       showFooter: true,
       footerText: "Thank you for your business!",
-
     },
     items: [
       { id: newId(), description: "Website Development", quantity: 1, unitPrice: 25000, tax1Percent: 9, tax2Percent: 9, taxEnabled: true },

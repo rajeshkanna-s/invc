@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import type { CustomColumn, Invoice, LineItem } from "@/types/invoice";
 import { createDefaultInvoice } from "@/data/defaultInvoice";
-import { newId, newInvoiceNumber } from "@/utils/idGenerator";
-import { lsGet } from "@/hooks/useLocalStorage";
+import { newId, newSequentialInvoiceNumber } from "@/utils/idGenerator";
+import { lsGet, lsSet } from "@/hooks/useLocalStorage";
 import { useAutosave } from "@/hooks/useAutosave";
+import { SAVED_COUNTER_KEY } from "@/utils/savedProfileKeys";
 
 
 const DRAFT_KEY = "invoice-draft-v2";
@@ -132,14 +133,24 @@ export function InvoiceProvider({ children }: { children: ReactNode }) {
 
   useAutosave(DRAFT_KEY, invoice, 500);
 
-  // On every fresh client mount, regenerate a unique invoice number so each
-  // reload starts from a new number. The user can still edit it manually.
+  // On every fresh client mount, assign the next sequential invoice number if
+  // the draft has not been edited yet. Persist the counter so the next invoice
+  // continues the sequence. The user can still edit it manually.
   const bootRef = useRef(false);
   useEffect(() => {
     if (bootRef.current) return;
     bootRef.current = true;
+    const isFreshDraft =
+      typeof window !== "undefined" &&
+      !window.localStorage.getItem(DRAFT_KEY);
+    if (!isFreshDraft) return;
     const prefix = invoice.meta.invoiceNumberPrefix ?? "INV";
-    dispatch({ type: "PATCH_META", patch: { invoiceNumber: newInvoiceNumber(prefix) } });
+    const suffix = invoice.meta.invoiceNumberSuffix ?? "";
+    const savedCounter = lsGet<number | null>(SAVED_COUNTER_KEY, null);
+    const counter = savedCounter ?? (invoice.meta.invoiceNumberCounter || 1);
+    const { number, next } = newSequentialInvoiceNumber(prefix, suffix, counter);
+    lsSet(SAVED_COUNTER_KEY, next);
+    dispatch({ type: "PATCH_META", patch: { invoiceNumber: number, invoiceNumberCounter: next } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

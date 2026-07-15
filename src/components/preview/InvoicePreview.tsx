@@ -79,6 +79,8 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
 
   const footerText = meta.footerText ?? "Thank you for your business!";
   const showFooter = meta.showFooter ?? true;
+  const today = new Date().toISOString().slice(0, 10);
+  const isOverdue = meta.status !== "paid" && meta.status !== "draft" && meta.dueDate < today;
 
   return (
     <div style={{ position: "relative", width: 794, margin: "0 auto" }}>
@@ -90,6 +92,7 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
         data-pdf-show-footer={String(showFooter)}
       >
         {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
+        {isOverdue && <OverdueWatermark color={meta.fontColor} />}
         {body}
         {showFooter && <Footer color={meta.fontColor} text={footerText} pageCount={pageCount} />}
         {invoice.payment?.seal?.enabled && <PaidSeal date={invoice.payment.paidDate} />}
@@ -266,6 +269,29 @@ function DraftWatermark({ color }: { color: string }) {
       }}
     >
       DRAFT
+    </div>
+  );
+}
+
+function OverdueWatermark({ color }: { color: string }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: "50%",
+        left: "50%",
+        transform: "translate(-50%, -50%) rotate(-24deg)",
+        fontSize: 120,
+        fontWeight: 900,
+        letterSpacing: 8,
+        color: "#dc2626",
+        opacity: 0.08,
+        pointerEvents: "none",
+        whiteSpace: "nowrap",
+        zIndex: 1,
+      }}
+    >
+      OVERDUE
     </div>
   );
 }
