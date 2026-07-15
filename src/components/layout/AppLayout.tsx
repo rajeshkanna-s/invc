@@ -30,6 +30,33 @@ function Shell() {
   const historyCount = useHistoryCount();
   const savedItemsCount = useSavedItemsCount();
 
+  const today = () => {
+    const t = new Date();
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  };
+
+  const isOverdue = invoice.meta.status !== "paid" && invoice.meta.status !== "draft" && invoice.meta.dueDate < today();
+
+  const setStatus = (status: InvoiceStatus) => {
+    if (status === "sent") {
+      dispatch({ type: "PATCH_META", patch: { status, sentDate: invoice.meta.sentDate || today() } });
+    } else if (status === "paid") {
+      dispatch({
+        type: "PATCH_META",
+        patch: { status, paidDate: invoice.meta.paidDate || today() },
+      });
+      dispatch({
+        type: "PATCH_PAYMENT",
+        patch: {
+          method: invoice.payment?.method || "other",
+          paidDate: invoice.meta.paidDate || today(),
+        },
+      });
+    } else {
+      dispatch({ type: "PATCH_META", patch: { status } });
+    }
+  };
+
   const saveToHistory = () => {
     const list = lsGet<Invoice[]>(HISTORY_KEY, []);
     const idx = list.findIndex((i) => i.id === invoice.id);
