@@ -96,9 +96,22 @@ export function HistoryTab({ onOpen }: { onOpen?: () => void }) {
               return (
                 <li key={inv.id} className="flex items-center justify-between gap-3 py-3">
                   <button type="button" onClick={() => open(inv)} className="min-w-0 flex-1 text-left">
-                    <div className="truncate text-sm font-semibold text-slate-900">{inv.meta.invoiceNumber}</div>
+                    <div className="flex items-center gap-2">
+                      <div className="truncate text-sm font-semibold text-slate-900">{inv.meta.invoiceNumber}</div>
+                      {isInvoiceOverdue(inv) ? (
+                        <span className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">OVERDUE</span>
+                      ) : (
+                        <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold capitalize ${
+                          inv.meta.status === "draft" ? "bg-slate-100 text-slate-600" :
+                          inv.meta.status === "sent" ? "bg-blue-100 text-blue-700" :
+                          "bg-emerald-100 text-emerald-700"
+                        }`}>
+                          {inv.meta.status}
+                        </span>
+                      )}
+                    </div>
                     <div className="truncate text-xs text-slate-500">
-                      {inv.client.name} · {formatCurrency(t.grandTotal, inv.meta.currency)} · <span className="capitalize">{inv.meta.status}</span>
+                      {inv.client.name} · {formatCurrency(t.grandTotal, inv.meta.currency)} · {inv.meta.dueDate}
                     </div>
                     <div className="text-[11px] text-slate-400">Updated {new Date(inv.updatedAt).toLocaleString()}</div>
                   </button>
