@@ -24,15 +24,19 @@ export function InvoiceDetailsSection() {
     const {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label, invoiceNumberPrefix,
+      tax1Label, tax2Label, invoiceNumberPrefix, invoiceNumberSuffix,
       showFooter, footerText, discountPercent,
     } = m;
     lsSet(SAVED_META_KEY, {
       currency, dateFormat, primaryColor, fontFamily, templateStyle,
       backgroundColor, labelColor, fontColor, showDueDate, taxColumns,
-      tax1Label, tax2Label, invoiceNumberPrefix,
+      tax1Label, tax2Label, invoiceNumberPrefix, invoiceNumberSuffix,
       showFooter, footerText, discountPercent,
     });
+    // Persist the next counter in case user edits it manually
+    if (m.invoiceNumberCounter != null) {
+      lsSet(SAVED_COUNTER_KEY, m.invoiceNumberCounter);
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
   };
