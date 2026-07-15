@@ -12,11 +12,3 @@ export const newInvoiceNumber = (prefix = "INV") => {
   return `${p}-${yyyy}${mm}${dd}-${hh}${mi}${ss}`;
 };
 
-export function newSequentialInvoiceNumber(prefix = "INV", suffix = "", counter: number): { number: string; next: number } {
-  const p = (prefix || "INV").trim() || "INV";
-  const s = (suffix || "").trim();
-  const pad = Math.max(3, String(counter).length);
-  const num = `${p}-${String(counter).padStart(pad, "0")}${s ? `-${s}` : ""}`;
-  return { number: num, next: counter + 1 };
-}
-

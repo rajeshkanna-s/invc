@@ -38,8 +38,6 @@ export type FontScale = "small" | "medium" | "big" | "moreBig";
 export interface InvoiceMeta {
   invoiceNumber: string;
   invoiceNumberPrefix?: string;
-  invoiceNumberSuffix?: string;
-  invoiceNumberCounter?: number;
   status: InvoiceStatus;
   issueDate: string; // yyyy-mm-dd
   dueDate: string;
@@ -59,8 +57,6 @@ export interface InvoiceMeta {
   tax2Label?: string;
   showFooter?: boolean;
   footerText?: string;
-  sentDate?: string;
-  paidDate?: string;
 }
 
 

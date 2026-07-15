@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Download, FileText, History, Package, Printer, Save, Send, Upload } from "lucide-react";
+import { Download, FileText, History, Package, Printer, Save, Upload } from "lucide-react";
 import { HISTORY_KEY, InvoiceProvider, useInvoice } from "@/context/InvoiceContext";
 import { EditorTab } from "@/components/editor/EditorTab";
 import { BulkUploadTab } from "@/components/editor/BulkUploadTab";
@@ -8,7 +8,7 @@ import { SavedItemsTab, useSavedItemsCount } from "@/components/editor/SavedItem
 import { InvoicePreview } from "@/components/preview/InvoicePreview";
 import { useExportPdf } from "@/hooks/useExportPdf";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
-import type { Invoice, InvoiceStatus } from "@/types/invoice";
+import type { Invoice } from "@/types/invoice";
 
 type Tab = "editor" | "bulk" | "history" | "items";
 
@@ -21,7 +21,7 @@ export function AppLayout() {
 }
 
 function Shell() {
-  const { invoice, dispatch } = useInvoice();
+  const { invoice } = useInvoice();
   const previewRef = useRef<HTMLDivElement>(null);
   const exportPdf = useExportPdf();
   const [tab, setTab] = useState<Tab>("editor");
@@ -29,33 +29,6 @@ function Shell() {
   const [saved, setSaved] = useState(false);
   const historyCount = useHistoryCount();
   const savedItemsCount = useSavedItemsCount();
-
-  const today = () => {
-    const t = new Date();
-    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-  };
-
-  const isOverdue = invoice.meta.status !== "paid" && invoice.meta.status !== "draft" && invoice.meta.dueDate < today();
-
-  const setStatus = (status: InvoiceStatus) => {
-    if (status === "sent") {
-      dispatch({ type: "PATCH_META", patch: { status, sentDate: invoice.meta.sentDate || today() } });
-    } else if (status === "paid") {
-      dispatch({
-        type: "PATCH_META",
-        patch: { status, paidDate: invoice.meta.paidDate || today() },
-      });
-      dispatch({
-        type: "PATCH_PAYMENT",
-        patch: {
-          method: invoice.payment?.method || "other",
-          paidDate: invoice.meta.paidDate || today(),
-        },
-      });
-    } else {
-      dispatch({ type: "PATCH_META", patch: { status } });
-    }
-  };
 
   const saveToHistory = () => {
     const list = lsGet<Invoice[]>(HISTORY_KEY, []);
@@ -94,39 +67,7 @@ function Shell() {
               <div className="text-xs text-slate-500">Create, manage &amp; bulk-generate invoices</div>
             </div>
           </div>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            <div className="flex items-center gap-2">
-              <StatusBadge status={invoice.meta.status} isOverdue={isOverdue} />
-              {isOverdue && (
-                <span className="rounded-md bg-rose-100 px-2 py-1 text-xs font-semibold text-rose-700">OVERDUE</span>
-              )}
-            </div>
-            <div className="h-5 w-px bg-slate-200" />
-            {invoice.meta.status !== "sent" && invoice.meta.status !== "paid" && (
-              <button
-                onClick={() => setStatus("sent")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-              >
-                <Send className="h-4 w-4" /> Mark Sent
-              </button>
-            )}
-            {invoice.meta.status !== "paid" && (
-              <button
-                onClick={() => setStatus("paid")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100"
-              >
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">✓</span> Mark Paid
-              </button>
-            )}
-            {(invoice.meta.status === "sent" || invoice.meta.status === "paid" || invoice.meta.status === "overdue") && (
-              <button
-                onClick={() => setStatus("draft")}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Revert to Draft
-              </button>
-            )}
-            <div className="h-5 w-px bg-slate-200" />
+          <div className="ml-auto flex items-center gap-2">
             <button
               onClick={saveToHistory}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -222,20 +163,5 @@ function TabBtn({
         </span>
       ) : null}
     </button>
-  );
-}
-
-function StatusBadge({ status, isOverdue }: { status: InvoiceStatus; isOverdue: boolean }) {
-  const label = isOverdue ? "Overdue" : status.charAt(0).toUpperCase() + status.slice(1);
-  const styles = {
-    draft: "bg-slate-100 text-slate-600",
-    sent: "bg-blue-100 text-blue-700",
-    paid: "bg-emerald-100 text-emerald-700",
-    overdue: "bg-rose-100 text-rose-700",
-  };
-  return (
-    <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${styles[isOverdue ? "overdue" : status]}`}>
-      {label}
-    </span>
   );
 }
