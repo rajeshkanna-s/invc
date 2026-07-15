@@ -92,6 +92,7 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
         data-pdf-show-footer={String(showFooter)}
       >
         {meta.status === "draft" && <DraftWatermark color={meta.fontColor} />}
+        {isOverdue && <OverdueWatermark color={meta.fontColor} />}
         {body}
         {showFooter && <Footer color={meta.fontColor} text={footerText} pageCount={pageCount} />}
         {invoice.payment?.seal?.enabled && <PaidSeal date={invoice.payment.paidDate} />}
