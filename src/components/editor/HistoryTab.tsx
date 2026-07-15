@@ -1,14 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Copy, FileText, Trash2 } from "lucide-react";
 import { useInvoice, HISTORY_KEY } from "@/context/InvoiceContext";
 import { lsGet, lsSet } from "@/hooks/useLocalStorage";
-import type { Invoice } from "@/types/invoice";
+import type { Invoice, InvoiceStatus } from "@/types/invoice";
 import { computeTotals } from "@/utils/calculations";
 import { formatCurrency } from "@/utils/currencyFormatter";
 import { newId } from "@/utils/idGenerator";
 
+const FILTERS: { id: InvoiceStatus | "all"; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "draft", label: "Draft" },
+  { id: "sent", label: "Sent" },
+  { id: "paid", label: "Paid" },
+  { id: "overdue", label: "Overdue" },
+];
+
+function isInvoiceOverdue(inv: Invoice): boolean {
+  const today = new Date().toISOString().slice(0, 10);
+  return inv.meta.status !== "paid" && inv.meta.status !== "draft" && inv.meta.dueDate < today;
+}
+
 export function HistoryTab({ onOpen }: { onOpen?: () => void }) {
   const { dispatch } = useInvoice();
+  const [filter, setFilter] = useState<InvoiceStatus | "all">("all");
   const [list, setList] = useState<Invoice[]>([]);
 
   const refresh = () => setList(lsGet<Invoice[]>(HISTORY_KEY, []));
