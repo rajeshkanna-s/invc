@@ -79,6 +79,8 @@ export const InvoicePreview = forwardRef<HTMLDivElement>(function InvoicePreview
 
   const footerText = meta.footerText ?? "Thank you for your business!";
   const showFooter = meta.showFooter ?? true;
+  const today = new Date().toISOString().slice(0, 10);
+  const isOverdue = meta.status !== "paid" && meta.status !== "draft" && meta.dueDate < today;
 
   return (
     <div style={{ position: "relative", width: 794, margin: "0 auto" }}>
