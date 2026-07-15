@@ -275,6 +275,20 @@ function computeDue(issueDate: string, preset: DuePreset): string {
   return issueDate;
 }
 
+function daysFromNow(iso: string): { days: number; text: string; tone: "neutral" | "warn" | "danger" } {
+  if (!iso) return { days: 0, text: "", tone: "neutral" };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const [y, m, d] = iso.split("-").map(Number);
+  const target = new Date(y, (m || 1) - 1, d || 1);
+  target.setHours(0, 0, 0, 0);
+  const diff = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  if (diff < 0) return { days: diff, text: `Overdue by ${Math.abs(diff)} day${Math.abs(diff) === 1 ? "" : "s"}`, tone: "danger" };
+  if (diff === 0) return { days: diff, text: "Due today", tone: "warn" };
+  if (diff <= 7) return { days: diff, text: `Due in ${diff} day${diff === 1 ? "" : "s"}`, tone: "warn" };
+  return { days: diff, text: `Due in ${diff} days`, tone: "neutral" };
+}
+
 function DueDateField({
   issueDate,
   dueDate,
@@ -284,6 +298,8 @@ function DueDateField({
   dueDate: string;
   onChange: (v: string) => void;
 }) {
+  const { days, text, tone } = daysFromNow(dueDate);
+  const toneClass = tone === "danger" ? "text-rose-600" : tone === "warn" ? "text-amber-600" : "text-slate-500";
   return (
     <div>
       <span className="mb-1.5 block text-xs font-medium text-slate-600">Due Date</span>
@@ -310,6 +326,7 @@ function DueDateField({
           className="w-1/2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
         />
       </div>
+      {text && <p className={`mt-1 text-[11px] ${toneClass}`}>{text}</p>}
     </div>
   );
 }
