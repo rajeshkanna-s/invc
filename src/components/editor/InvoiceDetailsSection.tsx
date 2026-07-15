@@ -57,30 +57,68 @@ export function InvoiceDetailsSection() {
       }
     >
       <div className="grid grid-cols-2 gap-4">
-        <div>
+        <div className="sm:col-span-2">
           <span className="mb-1.5 block text-xs font-medium text-slate-600">Invoice Number</span>
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             <input
               value={m.invoiceNumberPrefix ?? "INV"}
               onChange={(e) => patch({ invoiceNumberPrefix: e.target.value })}
               placeholder="INV"
               title="Prefix"
-              className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-mono text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-mono text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
             <input
               value={m.invoiceNumber}
               onChange={(e) => patch({ invoiceNumber: e.target.value })}
               className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
+            <input
+              value={m.invoiceNumberSuffix ?? ""}
+              onChange={(e) => patch({ invoiceNumberSuffix: e.target.value })}
+              placeholder="Suffix"
+              title="Suffix"
+              className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm font-mono text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            />
             <button
               type="button"
               onClick={() => patch({ invoiceNumber: newInvoiceNumber(m.invoiceNumberPrefix ?? "INV") })}
-              title="Generate new unique number"
+              title="Generate random unique number"
               className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
           </div>
+        </div>
+        <div>
+          <span className="mb-1.5 block text-xs font-medium text-slate-600">Next Number</span>
+          <div className="flex gap-1.5">
+            <NumberField
+              value={m.invoiceNumberCounter ?? 1}
+              min={1}
+              onChange={(v) => patch({ invoiceNumberCounter: Math.max(1, Math.floor(v)) })}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const savedCounter = lsGet<number | null>(SAVED_COUNTER_KEY, null);
+                const counter = savedCounter ?? (m.invoiceNumberCounter || 1);
+                const { number, next } = newSequentialInvoiceNumber(
+                  m.invoiceNumberPrefix ?? "INV",
+                  m.invoiceNumberSuffix ?? "",
+                  counter
+                );
+                lsSet(SAVED_COUNTER_KEY, next);
+                patch({ invoiceNumber: number, invoiceNumberCounter: next });
+              }}
+              title="Use next sequential number"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-2 text-sm font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600"
+            >
+              Next
+            </button>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Counter is saved to your browser for the next invoice.
+          </p>
         </div>
         <Field label="Issue Date" type="date" value={m.issueDate} onChange={(v) => patch({ issueDate: v })} />
         {(m.showDueDate ?? true) ? (
